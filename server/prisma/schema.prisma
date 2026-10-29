@@ -11,3 +11,60 @@ generator client {
 datasource db {
   provider = "postgresql"
 }
+
+model User {
+  id        Int          @id @default(autoincrement())
+  username  String
+  email     String       @unique
+  createdAt DateTime     @default(now())
+  sheets    Sheet[]
+  expenses  Expense[]
+  visiting  SheetGuest[]
+}
+
+model Sheet {
+  id         Int          @id @default(autoincrement())
+  name       String
+  createdAt  DateTime     @default(now())
+  owner      User         @relation(fields: [ownerId], references: [id])
+  ownerId    Int
+  expenses   Expense[]
+  categories Category[]
+  guests     SheetGuest[]
+}
+
+model Expense {
+  id          Int       @id @default(autoincrement())
+  sheet       Sheet     @relation(fields: [sheetId], references: [id], onDelete: Cascade)
+  sheetId     Int
+  spentAt     DateTime  @db.Date
+  description String?
+  category    Category? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  categoryId  Int?
+  amount      Decimal   @db.Decimal(12, 2)
+  createdAt   DateTime  @default(now())
+  creator     User?     @relation(fields: [creatorId], references: [id], onDelete: SetNull)
+  creatorId   Int?
+}
+
+model SheetGuest {
+  guest     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId    Int
+  sheet     Sheet    @relation(fields: [sheetId], references: [id], onDelete: Cascade)
+  sheetId   Int
+  createdAt DateTime @default(now())
+
+  @@id([userId, sheetId])
+}
+
+model Category {
+  id        Int       @id @default(autoincrement())
+  name      String
+  color     String    @default("#888888")
+  createdAt DateTime  @default(now())
+  sheet     Sheet     @relation(fields: [sheetId], references: [id], onDelete: Cascade)
+  sheetId   Int
+  expenses  Expense[]
+
+  @@unique([sheetId, name])
+}
