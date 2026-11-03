@@ -14,7 +14,7 @@ export async function getSheets(req, res) {
 }
 export async function getSheetById(req, res) {
     try {
-        const id = parseInt(req.params.id, 10)
+        const id = parseInt(req.params.id, 10);
         const sheet = await prisma.sheet.findUnique({
             where: { id },
             include: {
@@ -50,5 +50,40 @@ export async function createSheet(req, res) {
     res.status(201).json(newSheet);
     } catch (error) {
         res.status(500).json({error: error.message});
+    }
+}
+
+export async function updateSheet(req, res) {
+    try {
+        const id = parseInt(req.params.id, 10);
+        const {name} = req.body;
+        if (!name || typeof name !== 'string' || !name.trim()) {
+            return res.status(400).json({ error: 'New sheet name is required' });
+        }
+        const updatedSheet = await prisma.sheet.update({
+            where: {id},
+            data: {name: name.trim()},
+        });
+        res.json(updatedSheet);
+    } catch (error) {
+        if (error.code === 'P2025') {
+            return res.status(404).json({ error: 'Sheet not found' });
+        }
+        res.status(500).json({ error: error.message });
+    }
+}
+
+export async function deleteSheet(req, res) {
+    try {
+        const id = parseInt(req.params.id, 10);
+        await prisma.sheet.delete({
+            where: {id},
+        });
+        res.status(204).send();
+    } catch (error) {
+        if (error.code === 'P2025') {
+            return res.status(404).json({ error: 'Sheet not found' });
+        }
+        res.status(500).json({ error: error.message });
     }
 }
