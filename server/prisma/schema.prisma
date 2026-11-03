@@ -13,13 +13,53 @@ datasource db {
 }
 
 model User {
-  id        Int          @id @default(autoincrement())
-  username  String
-  email     String       @unique
-  createdAt DateTime     @default(now())
-  sheets    Sheet[]
-  expenses  Expense[]
-  visiting  SheetGuest[]
+  id            String       @id @default(cuid())
+  name          String?
+  emailVerified DateTime?
+  image         String?
+  passwordHash  String?
+  username      String?
+  email         String       @unique
+  createdAt     DateTime     @default(now())
+  sheets        Sheet[]
+  expenses      Expense[]
+  visiting      SheetGuest[]
+  accounts      Account[]
+  sessions      Session[]
+}
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String? @db.Text
+  access_token      String? @db.Text
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String? @db.Text
+  session_state     String?
+  user              User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model VerificationToken {
+  identifier String
+  token      String
+  expires    DateTime
+
+  @@unique([identifier, token])
 }
 
 model Sheet {
@@ -27,7 +67,7 @@ model Sheet {
   name       String
   createdAt  DateTime     @default(now())
   owner      User         @relation(fields: [ownerId], references: [id])
-  ownerId    Int
+  ownerId    String
   expenses   Expense[]
   categories Category[]
   guests     SheetGuest[]
@@ -44,12 +84,14 @@ model Expense {
   amount      Decimal   @db.Decimal(12, 2)
   createdAt   DateTime  @default(now())
   creator     User?     @relation(fields: [creatorId], references: [id], onDelete: SetNull)
-  creatorId   Int?
+  creatorId   String?
+  isNecessary Boolean @default(true)
+
 }
 
 model SheetGuest {
   guest     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  userId    Int
+  userId    String
   sheet     Sheet    @relation(fields: [sheetId], references: [id], onDelete: Cascade)
   sheetId   Int
   createdAt DateTime @default(now())
@@ -68,3 +110,4 @@ model Category {
 
   @@unique([sheetId, name])
 }
+
