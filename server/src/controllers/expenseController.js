@@ -101,6 +101,8 @@ export async function updateExpense(req, res) {
         const id = parseInt(req.params.id, 10);
         const { amount, description, spentAt, categoryId } = req.body;
 
+        const data = {};
+
         if (amount !== undefined) {
             if (typeof amount !== 'number' || amount <= 0) {
                 return res.status(400).json({error: 'Amount must be a positive number'})
