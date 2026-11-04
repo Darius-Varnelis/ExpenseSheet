@@ -35,18 +35,13 @@ export async function getSheetById(req, res) {
 export async function createSheet(req, res) {
     try {
         const {name, ownerId} = req.body;
-        if (!name || typeof name !== 'string' || !name.trim()) {
-            return res.status(400).json({ error: 'Sheet name is required' });
-        }
-        if (!ownerId) {
-            return res.status(400).json({ error: 'ownerId is required' });
-        }
-    const newSheet = await prisma.sheet.create({
-      data: {
-        name: name.trim(),
-        ownerId,
-      },
-    });
+       
+        const newSheet = await prisma.sheet.create({
+            data: {
+                name,
+                ownerId,
+            },
+        });
     res.status(201).json(newSheet);
     } catch (error) {
         res.status(500).json({error: error.message});
@@ -57,12 +52,10 @@ export async function updateSheet(req, res) {
     try {
         const id = parseInt(req.params.id, 10);
         const {name} = req.body;
-        if (!name || typeof name !== 'string' || !name.trim()) {
-            return res.status(400).json({ error: 'New sheet name is required' });
-        }
+
         const updatedSheet = await prisma.sheet.update({
             where: {id},
-            data: {name: name.trim()},
+            data: {name},
         });
         res.json(updatedSheet);
     } catch (error) {

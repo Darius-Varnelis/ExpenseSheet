@@ -3,11 +3,6 @@ export async function createExpense(req, res) {
     try {
         const sheetId = parseInt(req.params.sheetId, 10);
         const {amount, spentAt, description, categoryId, creatorId } = req.body;
-        if (!amount || typeof amount !== 'number' ) {
-            return res.status(400).json({ error: 'Invalid amount' });
-        } else if (amount < 0) {
-            return res.status(400).json({ error: 'Amount must be a positive number' });
-        }
 
         if (!sheetId) {
             return res.status(400).json({ error: 'sheetId is required' });
@@ -97,57 +92,20 @@ export async function getExpenses(req, res) {
 }   
 
 export async function updateExpense(req, res) {
-    try{
+      try {
         const id = parseInt(req.params.id, 10);
-        const { amount, description, spentAt, categoryId } = req.body;
-
-        const data = {};
-
-        if (amount !== undefined) {
-            if (typeof amount !== 'number' || amount <= 0) {
-                return res.status(400).json({error: 'Amount must be a positive number'})
-            }
-            data.amount = amount;
-        }
-
-        if (description !== undefined) {
-            data.description = description;
-        }
-
-        if (spentAt !== undefined) {
-            data.spentAt = new Date(spentAt);
-        }
-
-        if (categoryId !== undefined) {
-            data.categoryId = categoryId;
-        }
 
         const updatedExpense = await prisma.expense.update({
-            where: {id},
-            data,
-            include: {category: true},
+          where: { id },
+          data: req.body, 
+          include: { category: true },
         });
 
         res.json(updatedExpense);
-    } catch (error){
+      } catch (error) {
         if (error.code === 'P2025') {
-            return res.status(404).json({ error: 'Expense not found' });
+          return res.status(404).json({ error: 'Expense not found' });
         }
         res.status(500).json({ error: error.message });
+      }
     }
-}
-
-export async function deleteExpense(req, res){
-    try{
-        const id = parseInt(req.params.id, 10);
-        await prisma.expense.delete({ where: {
-            id
-        }});
-        return res.status(204).send();
-    } catch (error) {
-        if (error.code === 'P2025') {
-            return res.status(404).json({ error: 'Expense not found' });
-        }
-        res.status(500).json({ error: error.message });
-    }
-}
