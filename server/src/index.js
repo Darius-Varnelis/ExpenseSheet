@@ -1,11 +1,13 @@
 import express from 'express';
 import { prisma } from './lib/prisma.js';
 import sheetRouter from './routes/sheetRoutes.js'
+import expenseRouter from './routes/expenseRoutes.js' 
 const app = express();
 const port = 3000;
 
 app.use(express.json());
 app.use('/api/sheets', sheetRouter)
+app.use('/api/expenses', expenseRouter)
 
 app.get('/', (req, res) => {
   res.send('Hello World!');
