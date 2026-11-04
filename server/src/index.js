@@ -2,6 +2,7 @@ import express from 'express';
 import { prisma } from './lib/prisma.js';
 import sheetRouter from './routes/sheetRoutes.js';
 import expenseRouter from './routes/expenseRoutes.js'; 
+import categoryRouter from './routes/categoryRoutes.js'
 import { errorHandler } from './middleware/errorHandler.js';
 import cors from 'cors';
 const app = express();
@@ -14,6 +15,7 @@ app.use(cors({
 app.use(express.json());
 app.use('/api/sheets', sheetRouter)
 app.use('/api/expenses', expenseRouter)
+app.use('/api/categories', categoryRouter)
 
 
 app.get('/', (req, res) => {
