@@ -136,3 +136,18 @@ export async function updateExpense(req, res) {
         res.status(500).json({ error: error.message });
     }
 }
+
+export async function deleteExpense(req, res){
+    try{
+        const id = parseInt(req.params.id, 10);
+        await prisma.expense.delete({ where: {
+            id
+        }});
+        return res.status(204).send();
+    } catch (error) {
+        if (error.code === 'P2025') {
+            return res.status(404).json({ error: 'Expense not found' });
+        }
+        res.status(500).json({ error: error.message });
+    }
+}

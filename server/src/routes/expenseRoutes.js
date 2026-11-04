@@ -1,8 +1,9 @@
 import express from 'express';
-import { updateExpense } from '../controllers/expenseController.js';
+import { deleteExpense, updateExpense } from '../controllers/expenseController.js';
 
 const router = express.Router();
 
 router.put('/:id', updateExpense);
+router.delete('/:id', deleteExpense);
 
 export default router;
