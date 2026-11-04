@@ -1,5 +1,5 @@
 import { prisma } from '../lib/prisma.js';
-export async function getSheets(req, res) {
+export async function getSheets(req, res, next) {
     try {
         const sheets = await prisma.sheet.findMany({
         include: {
@@ -9,10 +9,10 @@ export async function getSheets(req, res) {
     });
         res.json(sheets);
     } catch (error) {
-        res.status(500).json({error: error.message});
+        next(error);
     }
 }
-export async function getSheetById(req, res) {
+export async function getSheetById(req, res, next) {
     try {
         const id = parseInt(req.params.id, 10);
         const sheet = await prisma.sheet.findUnique({
@@ -28,11 +28,11 @@ export async function getSheetById(req, res) {
         }
         res.json(sheet);
     } catch (error) {
-        res.status(500).json({error: error.message});
+        next(error);
     }
 }
 
-export async function createSheet(req, res) {
+export async function createSheet(req, res, next) {
     try {
         const {name, ownerId} = req.body;
        
@@ -44,11 +44,11 @@ export async function createSheet(req, res) {
         });
     res.status(201).json(newSheet);
     } catch (error) {
-        res.status(500).json({error: error.message});
+        next(error);
     }
 }
 
-export async function updateSheet(req, res) {
+export async function updateSheet(req, res, next) {
     try {
         const id = parseInt(req.params.id, 10);
         const {name} = req.body;
@@ -59,14 +59,11 @@ export async function updateSheet(req, res) {
         });
         res.json(updatedSheet);
     } catch (error) {
-        if (error.code === 'P2025') {
-            return res.status(404).json({ error: 'Sheet not found' });
-        }
-        res.status(500).json({ error: error.message });
+        next(error);
     }
 }
 
-export async function deleteSheet(req, res) {
+export async function deleteSheet(req, res, next) {
     try {
         const id = parseInt(req.params.id, 10);
         await prisma.sheet.delete({
@@ -74,9 +71,6 @@ export async function deleteSheet(req, res) {
         });
         res.status(204).send();
     } catch (error) {
-        if (error.code === 'P2025') {
-            return res.status(404).json({ error: 'Sheet not found' });
-        }
-        res.status(500).json({ error: error.message });
+        next(error);
     }
 }

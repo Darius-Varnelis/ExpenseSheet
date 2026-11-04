@@ -1,5 +1,5 @@
 import { prisma } from '../lib/prisma.js';
-export async function createExpense(req, res) {
+export async function createExpense(req, res, next) {
     try {
         const sheetId = parseInt(req.params.sheetId, 10);
         const {amount, spentAt, description, categoryId, creatorId } = req.body;
@@ -23,11 +23,11 @@ export async function createExpense(req, res) {
 
         res.status(201).json(newExpense);
     } catch (error) {
-        res.status(500).json({error: error.message});
+        next(error);
     }
 }
 
-export async function getExpenses(req, res) {
+export async function getExpenses(req, res, next) {
     try{
         const where = {
             sheetId: parseInt(req.params.sheetId, 10),
@@ -84,14 +84,11 @@ export async function getExpenses(req, res) {
             },
         })
     } catch (error) {
-        if (error.code === 'P2025') {
-            return res.status(404).json({ error: 'Sheet not found' });
-        }
-        res.status(500).json({ error: error.message });
+        next(error);
     }
 }   
 
-export async function updateExpense(req, res) {
+export async function updateExpense(req, res, next) {
       try {
         const id = parseInt(req.params.id, 10);
 
@@ -103,9 +100,18 @@ export async function updateExpense(req, res) {
 
         res.json(updatedExpense);
       } catch (error) {
-        if (error.code === 'P2025') {
-          return res.status(404).json({ error: 'Expense not found' });
-        }
-        res.status(500).json({ error: error.message });
+        next(error);
+      }
+    }
+
+export async function deleteExpense(req, res, next) {
+      try {
+        const id = parseInt(req.params.id, 10);
+        await prisma.expense.delete({
+          where: { id },
+        });
+        res.status(204).send();
+      } catch (error) {
+        next(error);
       }
     }
