@@ -4,3 +4,7 @@ node_modules
 dist
 *.log
 *.md
+client/src/assets/hero.png
+client/src/assets/react.svg
+client/src/assets/vite.svg
+client/public/favicon.svg
