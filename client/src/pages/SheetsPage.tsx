@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
-import { fetchSheets } from "../api/sheets";
+import type { SubmitEvent } from 'react';
+import { fetchSheets, createSheet } from "../api/sheets";
 import type { Sheet } from "../types";
 import { Link } from 'react-router-dom';
 
@@ -11,6 +12,9 @@ export function SheetsPage(){
     const [sheets, setSheets] = useState<Sheet[]>([]);
     const [loading, setLoading] = useState<boolean>(true);
     const [error, setError] = useState<string | null>(null);
+    const [name, setName] = useState<string>('');
+    const [submitting, setSubmitting] = useState<boolean>(false);
+    const [formError, setFormError] = useState<string | null>(null);
     useEffect(() => {
     async function loadSheets() {
         try {
@@ -25,6 +29,26 @@ export function SheetsPage(){
 
     loadSheets();
     }, []);
+
+    async function handleCreateSheet(e: SubmitEvent<HTMLFormElement>) {
+        e.preventDefault();
+        if(!name.trim()){
+            setFormError('Sheet name is required');
+            return;
+        }
+        try {
+        setSubmitting(true);
+        setFormError('');
+        await createSheet(name.trim());
+        const sheets = await fetchSheets();
+        setSheets(sheets);
+        setName('');
+        } catch (err) {
+        setError(err instanceof Error ? err.message : 'Failed to load');
+        } finally {
+        setSubmitting(false);
+        }
+    }
 
     return (
     <div className="min-h-screen bg-gray-950 text-white p-8">
@@ -48,6 +72,11 @@ export function SheetsPage(){
             ))}
             </div>
         </div>
-        </div>
+        <form className="flex justify-center" onSubmit={handleCreateSheet}>
+          <input type="text" className="bg-slate-800/50 rounded-sm p-1 pl-2 mt-2" value={name} onChange={(e) => setName(e.target.value)} placeholder="New sheet name..." /> 
+          <button type="submit" className="cursor-pointer p-1 pl-2 mt-2" disabled={submitting}>Create sheet</button> 
+          {formError && <p >{formError}</p>}
+        </form>
+    </div>
     )
 }
