@@ -4,6 +4,9 @@ import sheetRouter from './routes/sheetRoutes.js';
 import expenseRouter from './routes/expenseRoutes.js'; 
 import categoryRouter from './routes/categoryRoutes.js'
 import { errorHandler } from './middleware/errorHandler.js';
+import {ExpressAuth} from '@auth/express';
+import {authConfig} from './config/auth.js'
+import {requireAuth} from './middleware/requireAuth.js';
 import cors from 'cors';
 const app = express();
 const port = 3000;
@@ -13,9 +16,10 @@ app.use(cors({
   credentials: true,
 }));
 app.use(express.json());
-app.use('/api/sheets', sheetRouter)
-app.use('/api/expenses', expenseRouter)
-app.use('/api/categories', categoryRouter)
+app.use('/api/sheets', requireAuth, sheetRouter)
+app.use('/api/expenses', requireAuth, expenseRouter)
+app.use('/api/categories', requireAuth, categoryRouter)
+app.use('/auth', ExpressAuth(authConfig))
 
 
 app.get('/', (req, res) => {

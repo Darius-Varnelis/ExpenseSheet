@@ -1,10 +1,14 @@
 import { prisma } from '../lib/prisma.js';
+import { getAuthorizedSheet } from '../lib/tableAuth.js';
 export async function getSheets(req, res, next) {
     try {
         const sheets = await prisma.sheet.findMany({
         include: {
          owner: { select: { id: true, name: true, email: true } },
          categories: true,
+       },
+       where: {
+        ownerId: req.user.id,
        },
     });
         res.json(sheets);
@@ -15,17 +19,10 @@ export async function getSheets(req, res, next) {
 export async function getSheetById(req, res, next) {
     try {
         const id = parseInt(req.params.id, 10);
-        const sheet = await prisma.sheet.findUnique({
-            where: { id },
-            include: {
-                owner: { select: { id: true, name: true, email: true } },
+        const sheet = await getAuthorizedSheet(id, req.user.id,{owner: { select: { id: true, name: true, email: true } },
                 categories: true,
                 guests: { include: { guest: { select: { id: true, name: true, email: true } } } },
-      },
-    });
-        if(!sheet) {
-            return res.status(404).json({error: "Sheet not found"});
-        }
+      })
         res.json(sheet);
     } catch (error) {
         next(error);
@@ -34,7 +31,8 @@ export async function getSheetById(req, res, next) {
 
 export async function createSheet(req, res, next) {
     try {
-        const {name, ownerId} = req.body;
+        const {name} = req.body;
+        const ownerId = req.user.id;
        
         const newSheet = await prisma.sheet.create({
             data: {
@@ -53,6 +51,8 @@ export async function updateSheet(req, res, next) {
         const id = parseInt(req.params.id, 10);
         const {name} = req.body;
 
+        await getAuthorizedSheet(id,req.user.id);
+
         const updatedSheet = await prisma.sheet.update({
             where: {id},
             data: {name},
@@ -66,6 +66,9 @@ export async function updateSheet(req, res, next) {
 export async function deleteSheet(req, res, next) {
     try {
         const id = parseInt(req.params.id, 10);
+        
+        await getAuthorizedSheet(id,req.user.id);
+
         await prisma.sheet.delete({
             where: {id},
         });

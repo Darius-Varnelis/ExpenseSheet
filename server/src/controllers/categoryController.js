@@ -1,7 +1,9 @@
 import { prisma } from '../lib/prisma.js';
+import { getAuthorizedItem, getAuthorizedSheet } from '../lib/tableAuth.js';
 export async function getCategories(req, res, next){
     try{
         const sheetId = parseInt(req.params.sheetId, 10);
+        await getAuthorizedSheet(sheetId, req.user.id );
         const categories = await prisma.category.findMany({
             where: {sheetId}, orderBy: {name: 'asc'}
         });
@@ -14,6 +16,7 @@ export async function getCategories(req, res, next){
 export async function createCategory(req, res, next){
     try{
         const sheetId = parseInt(req.params.sheetId, 10);
+        await getAuthorizedSheet(sheetId, req.user.id );
         const category = await prisma.category.create({
             data: {...req.body, sheetId}
         });
@@ -26,6 +29,7 @@ export async function createCategory(req, res, next){
 export async function updateCategory(req, res, next){
     try{
         const id = parseInt(req.params.id, 10);
+        await getAuthorizedItem('category', id, req.user.id);
         const updatedCategory = await prisma.category.update({
             where: {id},
             data: req.body
@@ -39,6 +43,7 @@ export async function updateCategory(req, res, next){
 export async function deleteCategory(req, res, next){
     try{
         const id = parseInt(req.params.id, 10);
+         await getAuthorizedItem('category', id, req.user.id);
         await prisma.category.delete({ where: {id} });
         res.status(204).send()
     } catch(error){

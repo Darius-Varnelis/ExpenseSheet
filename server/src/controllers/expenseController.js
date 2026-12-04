@@ -1,12 +1,11 @@
 import { prisma } from '../lib/prisma.js';
+import { getAuthorizedItem, getAuthorizedSheet } from '../lib/tableAuth.js';
 export async function createExpense(req, res, next) {
     try {
         const sheetId = parseInt(req.params.sheetId, 10);
-        const {amount, spentAt, description, categoryId, creatorId } = req.body;
-
-        if (!sheetId) {
-            return res.status(400).json({ error: 'sheetId is required' });
-        }
+        const {amount, spentAt, description, categoryId } = req.body;
+        const creatorId = req.user.id;
+        await getAuthorizedSheet(sheetId, creatorId);
 
         const expenseDate = spentAt ? new Date(spentAt) : new Date();
 
@@ -32,6 +31,8 @@ export async function getExpenses(req, res, next) {
         const where = {
             sheetId: parseInt(req.params.sheetId, 10),
         };
+        const sheetId = parseInt(req.params.sheetId, 10)
+        await getAuthorizedSheet(sheetId, req.user.id);
 
         if (req.query.categoryId) {
             where.categoryId = parseInt(req.query.categoryId, 10);
@@ -92,6 +93,8 @@ export async function updateExpense(req, res, next) {
       try {
         const id = parseInt(req.params.id, 10);
 
+        await getAuthorizedItem('expense',id, req.user.id)
+
         const updatedExpense = await prisma.expense.update({
           where: { id },
           data: req.body, 
@@ -107,6 +110,7 @@ export async function updateExpense(req, res, next) {
 export async function deleteExpense(req, res, next) {
       try {
         const id = parseInt(req.params.id, 10);
+        await getAuthorizedItem('expense',id, req.user.id)
         await prisma.expense.delete({
           where: { id },
         });
