@@ -52,6 +52,6 @@ export async function deleteSheet(id: string | number): Promise<void>{
     })
     if (!res.ok){
     const errorData = await res.json().catch(() => ({}));
-    throw new Error(errorData.error || 'Failed to update sheet')
+    throw new Error(errorData.error || 'Failed to delete sheet')
     }
 }

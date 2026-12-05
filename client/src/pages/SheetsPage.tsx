@@ -69,7 +69,7 @@ export function SheetsPage(){
         setSheets(sheets);
         setName('');
         } catch (err) {
-        setError(err instanceof Error ? err.message : 'Failed to load');
+        setFormError(err instanceof Error ? err.message : 'Failed to load');
         } finally {
         setSubmitting(false);
         }
@@ -88,15 +88,16 @@ export function SheetsPage(){
         try {
             setSubmitting(true);
             setEditError('');
-            await updateSheet(editingSheet.id, editName);
+            await updateSheet(editingSheet.id, editName.trim());
             const sheets = await fetchSheets();
             setSheets(sheets);
             setEditName('');
+            setEditingSheet(null);
         } catch (err) {
-            setError(err instanceof Error ? err.message : 'Failed to rename');
+            setEditError(err instanceof Error ? err.message : 'Failed to rename');
         } finally {
             setSubmitting(false);
-            setEditingSheet(null);
+
         }
     }
 
@@ -110,11 +111,12 @@ export function SheetsPage(){
             await deleteSheet(deletingSheet.id);
             const sheets = await fetchSheets();
             setSheets(sheets);
+            setDeletingSheet(null);
         } catch (err) {
-            setError(err instanceof Error ? err.message: 'Failed to delete');
+            setDeleteError(err instanceof Error ? err.message: 'Failed to delete');
         } finally {
             setSubmitting(false);
-            setDeletingSheet(null);
+            
             setDeleteError('');
         }
     }
@@ -161,21 +163,22 @@ export function SheetsPage(){
             </div>
             {formError && <p className="text-red-400 text-sm mt-1">{formError}</p>}
         </form>
-         {editingSheet &&   <div className={`animate-fade-in fixed inset-0 min-w-md  backdrop-blur-xs flex items-center justify-center z-50 p-4 transition-opacity ${submitting ? 'pointer-events-none' : ''}`}>
-                                <div className={`bg-gray-900 relative border backdrop-blur-xl min-h-20 border-slate-700 rounded-xl p-6 max-w-md w-full  `}>
-                                    {submitting && <div className = "absolute inset-0 bg-black/70 backdrop-blur-xl rounded-xl border-black flex justify-center items-center z-5"><p className = ""> Submitting</p></div>}
-                                    <form onSubmit = {handleUpdateSheet}>
-                                        <input disabled = {submitting} className = "absolute top-4 bg-slate-800 rounded-sm p-1 pl-2 mt-2" value = {editName} onChange={(e) => setEditName(e.target.value)} placeholder="Enter new name"/>
-                                        <Button disabled = {submitting} className = 'absolute right-27 top-4' type = "submit">Submit</Button>
-                                        <Button disabled = {submitting} className = 'absolute right-5 top-4' onClick={() => {setEditingSheet(null);
+         {editingSheet &&   <div className={`animate-fade-in fixed inset-0  backdrop-blur-xs flex items-center justify-center z-50 p-4 transition-opacity ${submitting ? 'pointer-events-none' : ''}`}>
+                                <div className={`bg-gray-900 border backdrop-blur-xl  border-slate-700 rounded-xl p-6 max-w-md   `}>
+                                    {submitting && <div className = " absolute align-items inset-0 bg-black/70 backdrop-blur-xl rounded-xl border-black flex justify-center items-center z-5"><p className = ""> Submitting</p></div>}
+                                    <form className="flex flex-wrap justify-center items-center gap-2 " onSubmit = {handleUpdateSheet}>
+                                        <input disabled = {submitting} className = "  bg-slate-800 rounded-sm p-1 pl-2 mt-2" value = {editName} onChange={(e) => setEditName(e.target.value)} placeholder="Enter new name"/>
+                                        <Button disabled = {submitting} className = ' ' type = "submit">Submit</Button>
+                                        <Button disabled = {submitting} className = ' ' onClick={() => {setEditingSheet(null);
                                                                 setEditError('');
                                         }}>Cancel</Button>
+                                       
                                     </form>
-                                    {editError && <p>{editError}</p>}
+                                     {editError && <div > <p className='text-red-400'>{editError}</p></div>}
                                 </div>
                                 
                             </div>}
-        {deletingSheet && <div className={`animate-fade-in fixed inset-0 min-w-md  backdrop-blur-xs flex items-center justify-center z-50 p-4 transition-opacity ${submitting ? 'pointer-events-none' : ''}`}>
+        {deletingSheet && <div className={`animate-fade-in fixed inset-0  backdrop-blur-xs flex items-center justify-center z-50 p-4 transition-opacity ${submitting ? 'pointer-events-none' : ''}`}>
                                 <div className={`bg-gray-900 flex flex-wrap gap-2 justify-center border backdrop-blur-xl min-h-30 border-slate-700 rounded-xl p-6 max-w-md w-full  `}>
                                     <p className = 'flex justify-center'>Are you sure you want to delete this sheet?</p>
                                     <Button disabled = {submitting} onClick = {handleDeleteSheet} className="text-red-400!">Delete</Button>
