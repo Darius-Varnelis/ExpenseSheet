@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import type { SubmitEvent } from 'react';
-import { fetchSheets, createSheet, updateSheet } from "../api/sheets";
+import { fetchSheets, createSheet, updateSheet, deleteSheet } from "../api/sheets";
 import type { Sheet } from "../types";
 import { Link } from 'react-router-dom';
 import { Button } from "../components/Button";
@@ -21,6 +21,9 @@ export function SheetsPage(){
     const [editingSheet, setEditingSheet] = useState<Sheet | null>(null);
     const [editName, setEditName] = useState<string>('')
     const [editError, setEditError] = useState<string | null>(null);
+
+    const [deletingSheet, setDeletingSheet] = useState<Sheet | null>(null);
+    const [deleteError, setDeleteError] = useState<string | null>(null);
 
     useEffect(() => {
     async function loadSheets() {
@@ -97,6 +100,25 @@ export function SheetsPage(){
         }
     }
 
+    async function handleDeleteSheet(){
+        if(!deletingSheet){
+            setDeleteError('Unable to delete sheet');
+            return;
+        }
+        try {
+            setSubmitting(true);
+            await deleteSheet(deletingSheet.id);
+            const sheets = await fetchSheets();
+            setSheets(sheets);
+        } catch (err) {
+            setError(err instanceof Error ? err.message: 'Failed to delete');
+        } finally {
+            setSubmitting(false);
+            setDeletingSheet(null);
+            setDeleteError('');
+        }
+    }
+
     return (
     <div className="min-h-screen bg-gray-950 text-white p-8">
         <div className="max-w-5xl mx-auto">
@@ -115,7 +137,7 @@ export function SheetsPage(){
             <Link  to={`/sheets/${sheet.id}`} className="block bg-slate-800/50 p-10 rounded-sm border border-slate-700 transition hover:bg-purple-500/50 hover:border-purple-900  ">
                 <div className="flex justify-center text-3xl">{sheet.name}</div>
                 {sheet.name && <div className="right-2 bottom-6 absolute text-gray-500">{sheet.owner.name/* Owner info: sheet.owner.name || sheet.owner.email */}</div>}<div  className="right-2 bottom-1 absolute text-gray-400"> <p> {sheet.owner.email}</p></div>
-                <div className="absolute left-2 bottom-1"><p>Categories included: {/* Categories preview or count: sheet.categories.length */sheet.categories.length}</p></div>
+                <div className="absolute left-2 top-1"><p>Categories included: {/* Categories preview or count: sheet.categories.length */sheet.categories.length}</p></div>
             </Link>
             <Button type="button" onClick = {(e) =>{
                     e.preventDefault();
@@ -123,6 +145,11 @@ export function SheetsPage(){
                     setEditingSheet(sheet);
                     setEditName(sheet.name)}
                     } size = "sm" variant = "icon" className="absolute top-3 right-3 ">✎</Button>
+            <Button type="button" onClick = {(e) =>{
+                    e.preventDefault();
+                    e.stopPropagation();
+                    setDeletingSheet(sheet);}
+                    } size = "sm" variant = "icon" className="text-red-400! absolute top-3 right-13 ">🗑</Button>
             </div>
             ))}
             </div>
@@ -147,6 +174,15 @@ export function SheetsPage(){
                                     {editError && <p>{editError}</p>}
                                 </div>
                                 
+                            </div>}
+        {deletingSheet && <div className={`animate-fade-in fixed inset-0 min-w-md  backdrop-blur-xs flex items-center justify-center z-50 p-4 transition-opacity ${submitting ? 'pointer-events-none' : ''}`}>
+                                <div className={`bg-gray-900 flex flex-wrap gap-2 justify-center border backdrop-blur-xl min-h-30 border-slate-700 rounded-xl p-6 max-w-md w-full  `}>
+                                    <p className = 'flex justify-center'>Are you sure you want to delete this sheet?</p>
+                                    <Button disabled = {submitting} onClick = {handleDeleteSheet} className="text-red-400!">Delete</Button>
+                                    <Button disabled = {submitting} onClick={() => {setDeletingSheet(null);
+                                                                setDeleteError('');
+                                        }}>Cancel</Button>
+                                </div>
                             </div>}
                 
     </div>
