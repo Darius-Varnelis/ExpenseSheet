@@ -5,6 +5,7 @@ import {useAuth} from './hooks/useAuth'
 import { Navigate } from 'react-router-dom';
 import { LoginPage } from './pages/LoginPage';
 import { signOut } from './api/auth';
+import { Button } from './components/Button';
 function App() {
   const {user, loading} = useAuth();
   if (loading) return <div>Loading...</div>;
@@ -15,7 +16,7 @@ function App() {
   return (
     <BrowserRouter>
   {user && (  
-                <button type="button" className="text-md font-extrabold text-white absolute top-4 right-4 font-sans px-3 py-3 border rounded-xl border-gray-100/70 bg-gray-900 hover:bg-purple-800/10 cursor-pointer" onClick={handleSignOut} >Sign Out</button> 
+                <Button type="button" onClick={handleSignOut} className = "absolute top-3 right-3">Sign Out</Button> 
            )}
       <Routes>
         <Route path="/" element={user ? <SheetsPage /> : <Navigate to="/login" replace />} />

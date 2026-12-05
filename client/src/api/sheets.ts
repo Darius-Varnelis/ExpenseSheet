@@ -43,3 +43,15 @@ export async function updateSheet(id: string | number, name: string): Promise<Sh
     }
     return res.json();
 }
+
+export async function deleteSheet(id: string | number): Promise<void>{
+        const res = await fetch(`/api/sheets/${id}`, {
+        method: 'DELETE',
+        credentials: 'include',
+        headers: {'Content-Type': 'application/json'},
+    })
+    if (!res.ok){
+    const errorData = await res.json().catch(() => ({}));
+    throw new Error(errorData.error || 'Failed to update sheet')
+    }
+}

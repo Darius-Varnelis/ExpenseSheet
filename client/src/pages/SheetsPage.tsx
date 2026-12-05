@@ -1,8 +1,9 @@
 import { useState, useEffect } from "react";
 import type { SubmitEvent } from 'react';
-import { fetchSheets, createSheet } from "../api/sheets";
+import { fetchSheets, createSheet, updateSheet } from "../api/sheets";
 import type { Sheet } from "../types";
 import { Link } from 'react-router-dom';
+import { Button } from "../components/Button";
 
 
 
@@ -12,9 +13,15 @@ export function SheetsPage(){
     const [sheets, setSheets] = useState<Sheet[]>([]);
     const [loading, setLoading] = useState<boolean>(true);
     const [error, setError] = useState<string | null>(null);
+
     const [name, setName] = useState<string>('');
     const [submitting, setSubmitting] = useState<boolean>(false);
     const [formError, setFormError] = useState<string | null>(null);
+
+    const [editingSheet, setEditingSheet] = useState<Sheet | null>(null);
+    const [editName, setEditName] = useState<string>('')
+    const [editError, setEditError] = useState<string | null>(null);
+
     useEffect(() => {
     async function loadSheets() {
         try {
@@ -29,6 +36,21 @@ export function SheetsPage(){
 
     loadSheets();
     }, []);
+
+    useEffect(() => {
+        if (!editingSheet){
+            return;
+        }
+        function handleKeyDown(e: KeyboardEvent) {
+            if (e.key === 'Escape' && !submitting){
+                setEditingSheet(null);
+                setEditError('');
+            }
+
+        }
+        window.addEventListener('keydown', handleKeyDown);
+        return ( () => window.removeEventListener('keydown', handleKeyDown))
+    }, [editingSheet, submitting])
 
     async function handleCreateSheet(e: SubmitEvent<HTMLFormElement>) {
         e.preventDefault();
@@ -50,6 +72,31 @@ export function SheetsPage(){
         }
     }
 
+    async function handleUpdateSheet(e: SubmitEvent<HTMLFormElement>){
+        e.preventDefault();
+        if(!editName.trim()){
+            setEditError('Sheet name is required');
+            return;
+        }
+        if(!editingSheet){
+            setEditError('Unable to access sheet');
+            return;
+        }
+        try {
+            setSubmitting(true);
+            setEditError('');
+            await updateSheet(editingSheet.id, editName);
+            const sheets = await fetchSheets();
+            setSheets(sheets);
+            setEditName('');
+        } catch (err) {
+            setError(err instanceof Error ? err.message : 'Failed to rename');
+        } finally {
+            setSubmitting(false);
+            setEditingSheet(null);
+        }
+    }
+
     return (
     <div className="min-h-screen bg-gray-950 text-white p-8">
         <div className="max-w-5xl mx-auto">
@@ -64,19 +111,45 @@ export function SheetsPage(){
         )}
         <div className="grid grid-cols-1 md:grid-cols-1 gap-1">
             {sheets.map((sheet) => (
-            <Link key={sheet.id} to={`/sheets/${sheet.id}`} className="relative bg-slate-800/50 p-10 rounded-sm border border-slate-700 transition hover:bg-purple-500/50 hover:border-purple-900  ">
+            <div  key={sheet.id}  className = "relative">
+            <Link  to={`/sheets/${sheet.id}`} className="block bg-slate-800/50 p-10 rounded-sm border border-slate-700 transition hover:bg-purple-500/50 hover:border-purple-900  ">
                 <div className="flex justify-center text-3xl">{sheet.name}</div>
                 {sheet.name && <div className="right-2 bottom-6 absolute text-gray-500">{sheet.owner.name/* Owner info: sheet.owner.name || sheet.owner.email */}</div>}<div  className="right-2 bottom-1 absolute text-gray-400"> <p> {sheet.owner.email}</p></div>
                 <div className="absolute left-2 bottom-1"><p>Categories included: {/* Categories preview or count: sheet.categories.length */sheet.categories.length}</p></div>
             </Link>
+            <Button type="button" onClick = {(e) =>{
+                    e.preventDefault();
+                    e.stopPropagation();
+                    setEditingSheet(sheet);
+                    setEditName(sheet.name)}
+                    } size = "sm" variant = "icon" className="absolute top-3 right-3 ">✎</Button>
+            </div>
             ))}
             </div>
         </div>
-        <form className="flex justify-center" onSubmit={handleCreateSheet}>
-          <input type="text" className="bg-slate-800/50 rounded-sm p-1 pl-2 mt-2" value={name} onChange={(e) => setName(e.target.value)} placeholder="New sheet name..." /> 
-          <button type="submit" className="cursor-pointer p-1 pl-2 mt-2" disabled={submitting}>Create sheet</button> 
-          {formError && <p >{formError}</p>}
+        <form className="flex flex-col items-center" onSubmit={handleCreateSheet}>
+            <div className='flex gap-2'>
+                <input type="text" className="bg-slate-800/50 rounded-sm p-1 pl-2 mt-2 " value={name} onChange={(e) => setName(e.target.value)} placeholder="New sheet name..." /> 
+                <Button type="submit" size = "sm" variant = 'secondary' className = 'p-1 pl-2 mt-2 pr-2' disabled={submitting}>Create sheet</Button> 
+            </div>
+            {formError && <p className="text-red-400 text-sm mt-1">{formError}</p>}
         </form>
+         {editingSheet &&   <div className={`animate-fade-in fixed inset-0 min-w-md  backdrop-blur-xs flex items-center justify-center z-50 p-4 transition-opacity ${submitting ? 'pointer-events-none' : ''}`}>
+                                <div className={`bg-gray-900 relative border backdrop-blur-xl min-h-20 border-slate-700 rounded-xl p-6 max-w-md w-full  `}>
+                                    {submitting && <div className = "absolute inset-0 bg-black/70 backdrop-blur-xl rounded-xl border-black flex justify-center items-center z-5"><p className = ""> Submitting</p></div>}
+                                    <form onSubmit = {handleUpdateSheet}>
+                                        <input disabled = {submitting} className = "absolute top-4 bg-slate-800 rounded-sm p-1 pl-2 mt-2" value = {editName} onChange={(e) => setEditName(e.target.value)} placeholder="Enter new name"/>
+                                        <Button disabled = {submitting} className = 'absolute right-27 top-4' type = "submit">Submit</Button>
+                                        <Button disabled = {submitting} className = 'absolute right-5 top-4' onClick={() => {setEditingSheet(null);
+                                                                setEditError('');
+                                        }}>Cancel</Button>
+                                    </form>
+                                    {editError && <p>{editError}</p>}
+                                </div>
+                                
+                            </div>}
+                
     </div>
+   
     )
 }
