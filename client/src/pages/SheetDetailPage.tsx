@@ -1106,7 +1106,7 @@ export function SheetDetailPage() {
                                 : "",
                             );
                           }}
-                          className="max-w-[1px] sm:max-w-xs relative border-r border-gray-600/70 px-4 py-2 transition-colors hover:bg-purple-800/10"
+                          className="max-w-[1px] sm:max-w-xs relative border-r border-gray-600/70 px-1.5 py-2 transition-colors hover:bg-purple-800/10"
                         >
                           {expense.id === activeCell?.expenseId &&
                           activeCell.field === "categoryId" ? (
