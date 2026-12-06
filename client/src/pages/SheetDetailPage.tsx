@@ -35,6 +35,11 @@ export function SheetDetailPage() {
   const [debouncedSearch, setDebouncedSearch] = useState<string>("");
   const [limit, setLimit] = useState<number>(10);
 
+  const [sortBy, setSortBy] = useState<"spentAt" | "amount" | "createdAt">(
+    "spentAt",
+  );
+  const [sortOrder, setSortOrder] = useState<"asc" | "desc">("desc");
+
   const [creatingExpense, setCreatingExpense] = useState<boolean>(false);
   const [amount, setAmount] = useState<string>("");
   const [description, setDescription] = useState<string>("");
@@ -111,7 +116,7 @@ export function SheetDetailPage() {
 
   useEffect(() => {
     loadExpenses();
-  }, [id, page, limit, filterCategoryId, debouncedSearch]);
+  }, [id, page, limit, sortBy, sortOrder, filterCategoryId, debouncedSearch]);
 
   async function loadExpenses() {
     if (!id) {
@@ -124,6 +129,8 @@ export function SheetDetailPage() {
         limit,
         categoryId: filterCategoryId ? Number(filterCategoryId) : undefined,
         search: debouncedSearch || undefined,
+        sortBy,
+        sortOrder,
       });
       setTotalPages(res.pagination.totalPages);
       setTotalExpenses(res.pagination.total);
@@ -431,6 +438,15 @@ export function SheetDetailPage() {
       );
     } finally {
       setSubmitting(false);
+    }
+  }
+
+  async function handleSort(field: "spentAt" | "amount") {
+    if (sortBy === field) {
+      setSortOrder((prev) => (prev === "asc" ? "desc" : "asc"));
+    } else {
+      setSortBy(field);
+      setSortOrder("desc");
     }
   }
 
@@ -905,8 +921,19 @@ export function SheetDetailPage() {
               <table className="w-full border-collapse text-left text-sm">
                 <thead>
                   <tr className="border-b border-gray-800 bg-gray-950 text-md font-weight-400 text-gray-400">
-                    <th className="w-36 border-r border-gray-800 px-4 py-2.5 font-sans">
-                      Date
+                    <th
+                      className="w-36 border-r border-gray-800 px-4 py-2.5 font-sans cursor-pointer"
+                      onClick={() => handleSort("spentAt")}
+                    >
+                      <div className="flex justify-between">
+                        <p>Date</p>
+                        {sortBy === "spentAt" && sortOrder === "asc" && (
+                          <p>↑</p>
+                        )}
+                        {sortBy === "spentAt" && sortOrder === "desc" && (
+                          <p>↓</p>
+                        )}
+                      </div>
                     </th>
                     <th className="border-r border-gray-800 px-4 py-2.5 font-sans">
                       Description
@@ -914,8 +941,17 @@ export function SheetDetailPage() {
                     <th className="w-40 border-r border-gray-800 px-4 py-2.5 font-sans">
                       Category
                     </th>
-                    <th className="w-36 px-4 py-2.5 text-right font-sans">
-                      Amount
+                    <th
+                      className="w-36 px-4 py-2.5 text-right font-sans cursor-pointer"
+                      onClick={() => handleSort("amount")}
+                    >
+                      <div className="flex justify-between">
+                        <p>Amount</p>
+                        {sortBy === "amount" && sortOrder === "asc" && <p>↑</p>}
+                        {sortBy === "amount" && sortOrder === "desc" && (
+                          <p>↓</p>
+                        )}
+                      </div>
                     </th>
                   </tr>
                 </thead>
