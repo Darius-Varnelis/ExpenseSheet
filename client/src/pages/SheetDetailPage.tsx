@@ -861,75 +861,76 @@ export function SheetDetailPage() {
             </Button>
           </div>
         </div>
-
-        <div className="flex justify-between md:justify-start flex-wrap gap-2 mb-2">
-          <input
-            value={searchQuery}
-            className="bg-slate-800 rounded-sm h-8 "
-            onChange={(e) => setSearchQuery(e.target.value)}
-          />
-          <select
-            className="bg-slate-800 col-span-4 rounded-sm p-1 pl-2  ml-0 text-white"
-            value={filterCategoryId}
-            onChange={(e) => {
-              setFilterCategoryId(e.target.value);
-              setPage(1);
-            }}
-          >
-            <option className="bg-gray-900 rounded-sm text-white" value="">
-              All categories
-            </option>
-            {categories.map((category) => (
-              <option
-                key={category.id}
-                className="bg-gray-900 rounded-sm text-white"
-                value={category.id}
-              >
-                {category.name}
-              </option>
-            ))}
-          </select>
-          {(searchQuery || filterCategoryId) && (
-            <Button
-              onClick={() => {
-                setSearchQuery("");
-                setDebouncedSearch("");
-                setFilterCategoryId("");
+        <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-2 mb-2 mr-0 sm:mr-10">
+          <div className="flex flex-wrap justify-between sm:justify-start gap-2">
+            <input
+              value={searchQuery}
+              className="bg-slate-800 rounded-sm h-8  w-full sm:w-auto"
+              onChange={(e) => setSearchQuery(e.target.value)}
+            />
+            <select
+              className="bg-slate-800 col-span-4 rounded-sm p-1 pl-2  ml-0 text-white"
+              value={filterCategoryId}
+              onChange={(e) => {
+                setFilterCategoryId(e.target.value);
                 setPage(1);
               }}
             >
-              Reset
-            </Button>
-          )}
-          <select
-            value={limit}
-            className="bg-slate-800 col-span-4 rounded-sm p-0 ml-0 text-white"
-            onChange={(e) => {
-              setLimit(Number(e.target.value));
-              setPage(1);
-            }}
-          >
-            <option value={10} className="bg-gray-900 rounded-sm text-white">
-              10
-            </option>
-            <option value={25} className="bg-gray-900 rounded-sm text-white">
-              25
-            </option>
-            <option value={50} className="bg-gray-900 rounded-sm text-white">
-              50
-            </option>
-            <option value={100} className="bg-gray-900 rounded-sm text-white">
-              100
-            </option>
-          </select>
-          <div className="text-right flex-1 self-end trasnlate-y-1 md:translate-y-2 ">
-            {!loading && totalExpenses > 0 && (
-              <span className="text-sm font-sans text-gray-400 self-end mr-0 sm:mr-11 mt-4.5 ">
-                {totalExpenses} row{totalExpenses === 1 ? "" : "s"}
-              </span>
+              <option className="bg-gray-900 rounded-sm text-white" value="">
+                All categories
+              </option>
+              {categories.map((category) => (
+                <option
+                  key={category.id}
+                  className="bg-gray-900 rounded-sm text-white"
+                  value={category.id}
+                >
+                  {category.name}
+                </option>
+              ))}
+            </select>
+            {(searchQuery || filterCategoryId) && (
+              <Button
+                onClick={() => {
+                  setSearchQuery("");
+                  setDebouncedSearch("");
+                  setFilterCategoryId("");
+                  setPage(1);
+                }}
+              >
+                Reset
+              </Button>
             )}
+            <select
+              value={limit}
+              className="bg-slate-800 col-span-4 rounded-sm p-0 ml-0 text-white"
+              onChange={(e) => {
+                setLimit(Number(e.target.value));
+                setPage(1);
+              }}
+            >
+              <option value={10} className="bg-gray-900 rounded-sm text-white">
+                10
+              </option>
+              <option value={25} className="bg-gray-900 rounded-sm text-white">
+                25
+              </option>
+              <option value={50} className="bg-gray-900 rounded-sm text-white">
+                50
+              </option>
+              <option value={100} className="bg-gray-900 rounded-sm text-white">
+                100
+              </option>
+            </select>
           </div>
+
+          {!loading && totalExpenses > 0 && (
+            <span className="text-sm self-end font-sans text-gray-400 self-end mr-0 sm:mr-11 mt-4.5 ">
+              {totalExpenses} row{totalExpenses === 1 ? "" : "s"}
+            </span>
+          )}
         </div>
+
         {loading && <p className="text-gray-400">Loading expenses...</p>}
         {!loading &&
           !error &&
@@ -957,7 +958,7 @@ export function SheetDetailPage() {
                   <thead>
                     <tr className="border-b border-gray-800 bg-gray-950 text-md font-weight-400 text-gray-400">
                       <th
-                        className="w-36 border-r border-gray-800 px-4 py-2.5 font-sans cursor-pointer"
+                        className="w-36 border-r border-gray-800 px-4 py-1.5 font-sans cursor-pointer"
                         onClick={() => handleSort("spentAt")}
                       >
                         <div className="flex justify-between">
@@ -970,14 +971,14 @@ export function SheetDetailPage() {
                           )}
                         </div>
                       </th>
-                      <th className="border-r border-gray-800 px-2 sm:px-4 py-2.5 font-sans">
+                      <th className="border-r border-gray-800 px-1.5 sm:px-4 py-2.5 font-sans">
                         Description
                       </th>
-                      <th className="w-10 sm:w-40 border-r border-gray-800 px-2 sm:px-4 py-2.5 font-sans">
+                      <th className="w-10 sm:w-40 border-r border-gray-800 px-1.5 sm:px-4 py-2.5 font-sans">
                         Category
                       </th>
                       <th
-                        className="w-10 sm:w-36 px-4 py-2.5 text-right font-sans cursor-pointer"
+                        className="w-10 sm:w-36 px-1.5 py-2.5 text-right font-sans cursor-pointer"
                         onClick={() => handleSort("amount")}
                       >
                         <div className="flex justify-between">
@@ -1143,7 +1144,7 @@ export function SheetDetailPage() {
                             </select>
                           ) : expense.category ? (
                             <span
-                              className="inline-block rounded px-2 py-0.5 text-xs text-white"
+                              className="inline-block rounded px-1.5 py-0.5 text-xs text-white"
                               style={{
                                 backgroundColor:
                                   expense.category.color || "#6b7280",
@@ -1171,9 +1172,9 @@ export function SheetDetailPage() {
                             });
                             setDraftValue(String(expense.amount));
                           }}
-                          className="relative px-4 py-2 text-right font-sans text-sm font-semibold tabular-nums text-emerald-400/80 transition-colors hover:bg-purple-800/10"
+                          className="relative px-1.5 py-2 text-right font-sans text-sm font-semibold tabular-nums text-emerald-400/80 transition-colors hover:bg-purple-800/10"
                         >
-                          <div className="flex justify-between items-center gap-2">
+                          <div className="flex justify-end items-center gap-1 sm:gap-2">
                             €
                             {expense.id === activeCell?.expenseId &&
                             activeCell.field === "amount" ? (
@@ -1203,7 +1204,7 @@ export function SheetDetailPage() {
                                 e.stopPropagation();
                                 handleExpenseDelete(String(expense.id));
                               }}
-                              className="animate-fade-in transition-opacity  opacity-0 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 group-focus-within:opacity-100 md:hidden flex items-center justify-center p-0!   text-red-400! border-red-400! hover:bg-red-900!"
+                              className="md:hidden flex items-center justify-center p-0!   text-red-400! border-red-400! hover:bg-red-900!"
                             >
                               🗑
                             </Button>
@@ -1216,7 +1217,7 @@ export function SheetDetailPage() {
                                 e.stopPropagation();
                                 handleExpenseDelete(String(expense.id));
                               }}
-                              className="hidden md:block flex items-center justify-center p-0!  leading-none text-red-400! border-red-400! hover:bg-red-900!"
+                              className="hidden md:flex items-center justify-center p-0!  leading-none text-red-400! border-red-400! hover:bg-red-900!"
                             >
                               🗑
                             </Button>
@@ -1233,7 +1234,7 @@ export function SheetDetailPage() {
                       >
                         Total:
                       </td>
-                      <td className="px-4 py-2.5 text-right font-sans text-base font-bold tabular-nums text-emerald-400">
+                      <td className="px-1.5 py-2.5 md:text-right font-sans text-base font-bold tabular-nums text-emerald-400">
                         €{totalAmount.toFixed(2)}
                       </td>
                     </tr>
