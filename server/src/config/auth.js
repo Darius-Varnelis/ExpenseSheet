@@ -4,7 +4,7 @@ import Google from "@auth/express/providers/google";
 export const authConfig = {
   adapter: PrismaAdapter(prisma),
   providers: [Google],
-  trustHost: !process.env.AUTH_URL,
+  trustHost: true,
   callbacks: {
     session({ session, user }) {
       if (session.user) {
