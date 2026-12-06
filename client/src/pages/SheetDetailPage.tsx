@@ -25,6 +25,15 @@ export function SheetDetailPage() {
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
   const { id } = useParams<{ id: string }>();
+  const [fetching, setFetching] = useState<boolean>(false);
+
+  const [page, setPage] = useState<number>(1);
+  const [totalPages, setTotalPages] = useState<number>(1);
+  const [totalExpenses, setTotalExpenses] = useState<number>(0);
+  const [filterCategoryId, setFilterCategoryId] = useState<string>("");
+  const [searchQuery, setSearchQuery] = useState<string>("");
+  const [debouncedSearch, setDebouncedSearch] = useState<string>("");
+  const [limit, setLimit] = useState<number>(10);
 
   const [creatingExpense, setCreatingExpense] = useState<boolean>(false);
   const [amount, setAmount] = useState<string>("");
@@ -72,10 +81,6 @@ export function SheetDetailPage() {
         const sheetData = await fetchSheetsById(sheetId);
         setSheet(sheetData);
 
-        const expensesRes = await fetchExpenses(sheetId);
-
-        setExpenses(expensesRes.data);
-
         const categories = await fetchCategories(sheetId);
 
         setCategories(categories);
@@ -90,10 +95,45 @@ export function SheetDetailPage() {
 
     loadData(id);
   }, [id]);
+
   const totalAmount = expenses.reduce(
     (sum, exp) => sum + (Number(exp.amount) || 0),
     0,
   );
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedSearch(searchQuery);
+      setPage(1);
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [searchQuery]);
+
+  useEffect(() => {
+    loadExpenses();
+  }, [id, page, limit, filterCategoryId, debouncedSearch]);
+
+  async function loadExpenses() {
+    if (!id) {
+      return;
+    }
+    try {
+      setFetching(true);
+      const res = await fetchExpenses(id, {
+        page,
+        limit,
+        categoryId: filterCategoryId ? Number(filterCategoryId) : undefined,
+        search: debouncedSearch || undefined,
+      });
+      setTotalPages(res.pagination.totalPages);
+      setTotalExpenses(res.pagination.total);
+      setExpenses(res.data);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Unable to fetch expenses");
+    } finally {
+      setFetching(false);
+    }
+  }
 
   async function handleExpenseCreate(e: SubmitEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -114,9 +154,7 @@ export function SheetDetailPage() {
         categoryId: categoryId ? Number(categoryId) : undefined,
       });
 
-      const expensesRes = await fetchExpenses(id);
-
-      setExpenses(expensesRes.data);
+      await loadExpenses();
       setAmount("");
       setDescription("");
       setSpentAt(new Date().toLocaleDateString("en-CA"));
@@ -209,8 +247,7 @@ export function SheetDetailPage() {
     try {
       setSaving(true);
       await updateExpense(expense.id, { spentAt: draftValue });
-      const expenses = await fetchExpenses(id);
-      setExpenses(expenses.data);
+      await loadExpenses();
       setDraftValue("");
       setActiveCell(null);
       setEditError(null);
@@ -313,8 +350,11 @@ export function SheetDetailPage() {
     try {
       setDeleting(true);
       await deleteExpense(expenseId);
-      const expenses = await fetchExpenses(id);
-      setExpenses(expenses.data);
+      if (expenses.length === 1 && page > 1) {
+        setPage(page - 1);
+      } else {
+        await loadExpenses();
+      }
       setEditError("");
     } catch (err) {
       setEditError(
@@ -357,9 +397,8 @@ export function SheetDetailPage() {
       setEditCategoryColor("#888888");
       setEditCategoryName("");
       const categories = await fetchCategories(id);
-      const expenses = await fetchExpenses(id);
+      await loadExpenses();
       setCategories(categories);
-      setExpenses(expenses.data);
       setEditingCategory(null);
     } catch (err) {
       setCategoryError(
@@ -382,8 +421,7 @@ export function SheetDetailPage() {
       setSubmitting(true);
       await deleteCategory(deletingCategory.id);
       const categories = await fetchCategories(id);
-      const expenses = await fetchExpenses(id);
-      setExpenses(expenses.data);
+      await loadExpenses();
       setCategories(categories);
       setDeletingCategory(null);
       setDeleteCategoryError("");
@@ -776,23 +814,92 @@ export function SheetDetailPage() {
               Manage Categories
             </Button>
           </div>
-          {!loading && expenses.length > 0 && (
+          {!loading && totalExpenses > 0 && (
             <span className="text-sm font-sans text-gray-400 mr-11 mt-4.5 ">
-              {expenses.length} row{expenses.length === 1 ? "" : "s"}
+              {totalExpenses} row{totalExpenses === 1 ? "" : "s"}
             </span>
           )}
         </div>
-        {loading && <p className="text-gray-400">Loading expenses...</p>}
-        {!loading && !error && expenses.length === 0 && (
-          <p className="text-gray-400">No expenses recorded yet.</p>
-        )}
 
+        <div className="flex">
+          <input
+            value={searchQuery}
+            className="bg-slate-800 rounded-sm p-1 pl-2 mt-0"
+            onChange={(e) => setSearchQuery(e.target.value)}
+          />
+          <select
+            value={filterCategoryId}
+            onChange={(e) => {
+              setFilterCategoryId(e.target.value);
+              setPage(1);
+            }}
+          >
+            <option className="bg-gray-900 rounded-sm text-white" value="">
+              All categories
+            </option>
+            {categories.map((category) => (
+              <option
+                key={category.id}
+                className="bg-gray-900 rounded-sm text-white"
+                value={category.id}
+              >
+                {category.name}
+              </option>
+            ))}
+          </select>
+          {(searchQuery || filterCategoryId) && (
+            <Button
+              onClick={() => {
+                setSearchQuery("");
+                setDebouncedSearch("");
+                setFilterCategoryId("");
+                setPage(1);
+              }}
+            >
+              Reset
+            </Button>
+          )}
+          <select
+            value={limit}
+            onChange={(e) => {
+              setLimit(Number(e.target.value));
+              setPage(1);
+            }}
+          >
+            <option value={10} className="bg-gray-900 rounded-sm text-white">
+              10
+            </option>
+            <option value={25} className="bg-gray-900 rounded-sm text-white">
+              25
+            </option>
+            <option value={50} className="bg-gray-900 rounded-sm text-white">
+              50
+            </option>
+            <option value={100} className="bg-gray-900 rounded-sm text-white">
+              100
+            </option>
+          </select>
+        </div>
+        {loading && <p className="text-gray-400">Loading expenses...</p>}
+        {!loading &&
+          !error &&
+          totalExpenses === 0 &&
+          (expenses.length === 0 && (debouncedSearch || filterCategoryId) ? (
+            <p className="text-gray-400">No expenses match your filters.</p>
+          ) : (
+            <p className="text-gray-400">No expenses recorded yet.</p>
+          ))}
         {!loading && !error && expenses.length > 0 && (
           <div className="rounded border border-gray-600/70 bg-gray-950 shadow-lg mr-10">
             <div className="relative">
               {deleting && (
                 <div className=" absolute align-items inset-0 bg-black/70 backdrop-blur-xl rounded-xl border-black flex justify-center items-center z-5">
                   <p className=""> Deleting...</p>
+                </div>
+              )}
+              {fetching && !deleting && (
+                <div className=" animate-fade-in transition-opacity absolute align-items inset-0 bg-black/70 backdrop-blur-xl rounded-xl border-black flex justify-center items-center z-5">
+                  <p className=""> Loading...</p>
                 </div>
               )}
               <table className="w-full border-collapse text-left text-sm">
@@ -1049,7 +1156,22 @@ export function SheetDetailPage() {
             </div>
           </div>
         )}
-
+        {totalPages > 1 && (
+          <div className="flex">
+            <Button disabled={page <= 1} onClick={() => setPage(page - 1)}>
+              Previous
+            </Button>
+            <p>
+              Page {page} of {totalPages}
+            </p>
+            <Button
+              disabled={page >= totalPages}
+              onClick={() => setPage(page + 1)}
+            >
+              Next
+            </Button>
+          </div>
+        )}
         {editError && <p className="text-red-400 text-sm mt-2">{editError}</p>}
       </div>
     </div>
