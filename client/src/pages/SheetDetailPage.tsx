@@ -448,10 +448,11 @@ export function SheetDetailPage() {
       setSortBy(field);
       setSortOrder("desc");
     }
+    setPage(1);
   }
 
   return (
-    <div className="min-h-screen f bg-black text-white p-8">
+    <div className="min-h-screen f bg-black text-white p-4 pt-0 sm:p-8 sm:pt-0">
       {managingCategories && (
         <div
           className={`animate-fade-in fixed inset-0  backdrop-blur-xs flex items-center justify-center z-50 p-4 transition-opacity ${submitting ? "pointer-events-none" : ""}`}
@@ -830,14 +831,9 @@ export function SheetDetailPage() {
               Manage Categories
             </Button>
           </div>
-          {!loading && totalExpenses > 0 && (
-            <span className="text-sm font-sans text-gray-400 mr-11 mt-4.5 ">
-              {totalExpenses} row{totalExpenses === 1 ? "" : "s"}
-            </span>
-          )}
         </div>
 
-        <div className="flex">
+        <div className="flex flex-wrap gap-2">
           <input
             value={searchQuery}
             className="bg-slate-800 rounded-sm p-1 pl-2 mt-0"
@@ -895,6 +891,13 @@ export function SheetDetailPage() {
               100
             </option>
           </select>
+          <div className="text-right flex-1 ">
+            {!loading && totalExpenses > 0 && (
+              <span className="text-sm font-sans text-gray-400  mr-0 sm:mr-11 mt-4.5 ">
+                {totalExpenses} row{totalExpenses === 1 ? "" : "s"}
+              </span>
+            )}
+          </div>
         </div>
         {loading && <p className="text-gray-400">Loading expenses...</p>}
         {!loading &&
@@ -906,7 +909,7 @@ export function SheetDetailPage() {
             <p className="text-gray-400">No expenses recorded yet.</p>
           ))}
         {!loading && !error && expenses.length > 0 && (
-          <div className="rounded border border-gray-600/70 bg-gray-950 shadow-lg mr-10">
+          <div className="rounded border border-gray-600/70 bg-gray-950 shadow-lg mr-0 sm:mr-10">
             <div className="relative">
               {deleting && (
                 <div className=" absolute align-items inset-0 bg-black/70 backdrop-blur-xl rounded-xl border-black flex justify-center items-center z-5">
@@ -918,277 +921,281 @@ export function SheetDetailPage() {
                   <p className=""> Loading...</p>
                 </div>
               )}
-              <table className="w-full border-collapse text-left text-sm">
-                <thead>
-                  <tr className="border-b border-gray-800 bg-gray-950 text-md font-weight-400 text-gray-400">
-                    <th
-                      className="w-36 border-r border-gray-800 px-4 py-2.5 font-sans cursor-pointer"
-                      onClick={() => handleSort("spentAt")}
-                    >
-                      <div className="flex justify-between">
-                        <p>Date</p>
-                        {sortBy === "spentAt" && sortOrder === "asc" && (
-                          <p>↑</p>
-                        )}
-                        {sortBy === "spentAt" && sortOrder === "desc" && (
-                          <p>↓</p>
-                        )}
-                      </div>
-                    </th>
-                    <th className="border-r border-gray-800 px-4 py-2.5 font-sans">
-                      Description
-                    </th>
-                    <th className="w-40 border-r border-gray-800 px-4 py-2.5 font-sans">
-                      Category
-                    </th>
-                    <th
-                      className="w-36 px-4 py-2.5 text-right font-sans cursor-pointer"
-                      onClick={() => handleSort("amount")}
-                    >
-                      <div className="flex justify-between">
-                        <p>Amount</p>
-                        {sortBy === "amount" && sortOrder === "asc" && <p>↑</p>}
-                        {sortBy === "amount" && sortOrder === "desc" && (
-                          <p>↓</p>
-                        )}
-                      </div>
-                    </th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-gray-600/70">
-                  {expenses.map((expense) => (
-                    <tr
-                      key={expense.id}
-                      className={`group transition-colors hover:bg-purple-800/10 ${deleting ? "bg-gray-800! text-gray-900! italic" : ""}`}
-                    >
-                      {/* Date */}
-                      <td
-                        onClick={() => {
-                          if (
-                            activeCell?.expenseId === expense.id &&
-                            activeCell?.field === "spentAt"
-                          ) {
-                            return;
-                          }
-                          setActiveCell({
-                            expenseId: expense.id,
-                            field: "spentAt",
-                          });
-                          setDraftValue(expense.spentAt.slice(0, 10));
-                        }}
-                        className="relative border-r border-gray-600/70 px-4 py-2 font-sans text-xs text-gray-300 transition-colors hover:bg-purple-800/10"
+              <div className="overflow-x-auto sm:overflow-visible">
+                <table className="w-full border-collapse text-left text-sm">
+                  <thead>
+                    <tr className="border-b border-gray-800 bg-gray-950 text-md font-weight-400 text-gray-400">
+                      <th
+                        className="w-36 border-r border-gray-800 px-4 py-2.5 font-sans cursor-pointer"
+                        onClick={() => handleSort("spentAt")}
                       >
-                        {expense.id === activeCell?.expenseId &&
-                        activeCell.field === "spentAt" ? (
-                          <input
-                            type="date"
-                            onBlur={() => handleDateUpdate(expense)}
-                            onKeyDown={(e) => {
-                              if (e.key === "Enter") {
-                                handleDateUpdate(expense);
-                              }
-                              if (e.key === "Escape") {
-                                setActiveCell(null);
-                                setDraftValue("");
-                              }
-                            }}
-                            className={`w-full ${saving ? "bg-slate-900" : "bg-slate-800"} [color-scheme:dark] absolute inset-0 h-full px-4 py-2  text-white outline-none`}
-                            autoFocus
-                            onChange={(e) => setDraftValue(e.target.value)}
-                            value={draftValue}
-                          />
-                        ) : (
-                          new Date(expense.spentAt).toLocaleDateString(
-                            "en-US",
-                            {
-                              month: "short",
-                              day: "numeric",
-                              year: "numeric",
-                            },
-                          )
-                        )}
-                      </td>
-
-                      {/* Description */}
-                      <td
-                        onClick={() => {
-                          if (
-                            activeCell?.expenseId === expense.id &&
-                            activeCell?.field === "description"
-                          ) {
-                            return;
-                          }
-                          setActiveCell({
-                            expenseId: expense.id,
-                            field: "description",
-                          });
-                          setDraftValue(expense.description ?? "");
-                        }}
-                        className="relative border-r border-gray-600/70 px-4 py-2 text-gray-200 transition-colors hover:bg-purple-800/10"
-                      >
-                        {expense.id === activeCell?.expenseId &&
-                        activeCell.field === "description" ? (
-                          <input
-                            onBlur={() => handleDescriptionUpdate(expense)}
-                            onKeyDown={(e) => {
-                              if (e.key === "Enter") {
-                                handleDescriptionUpdate(expense);
-                              }
-                              if (e.key === "Escape") {
-                                setActiveCell(null);
-                                setDraftValue("");
-                              }
-                            }}
-                            className={`w-full ${saving ? "bg-slate-900" : "bg-slate-800"} absolute inset-0 h-full px-4 py-2  text-white outline-none`}
-                            autoFocus
-                            onChange={(e) => setDraftValue(e.target.value)}
-                            value={draftValue}
-                          />
-                        ) : (
-                          expense.description || "—"
-                        )}
-                      </td>
-
-                      {/* Category */}
-                      <td
-                        onClick={() => {
-                          if (
-                            activeCell?.expenseId === expense.id &&
-                            activeCell?.field === "categoryId"
-                          ) {
-                            return;
-                          }
-                          setActiveCell({
-                            expenseId: expense.id,
-                            field: "categoryId",
-                          });
-                          setDraftValue(
-                            expense.categoryId
-                              ? String(expense.categoryId)
-                              : "",
-                          );
-                        }}
-                        className="relative border-r border-gray-600/70 px-4 py-2 transition-colors hover:bg-purple-800/10"
-                      >
-                        {expense.id === activeCell?.expenseId &&
-                        activeCell.field === "categoryId" ? (
-                          <select
-                            onBlur={(e) =>
-                              handleCategoryUpdate(expense, e.target.value)
-                            }
-                            onKeyDown={(e) => {
-                              if (e.key === "Escape") {
-                                setActiveCell(null);
-                              }
-                            }}
-                            className={`w-full ${saving ? "bg-slate-900" : "bg-slate-800"} absolute inset-0 h-full px-4 py-2  text-white outline-none`}
-                            autoFocus
-                            onChange={(e) => {
-                              handleCategoryUpdate(expense, e.target.value);
-                            }}
-                            value={draftValue}
-                          >
-                            <option
-                              className="bg-gray-900 rounded-sm text-white"
-                              value=""
-                            >
-                              -
-                            </option>
-                            {categories.map((category) => (
-                              <option
-                                key={category.id}
-                                className="bg-gray-900 rounded-sm text-white"
-                                value={category.id}
-                              >
-                                {category.name}
-                              </option>
-                            ))}
-                          </select>
-                        ) : expense.category ? (
-                          <span
-                            className="inline-block rounded px-2 py-0.5 text-xs text-white"
-                            style={{
-                              backgroundColor:
-                                expense.category.color || "#6b7280",
-                            }}
-                          >
-                            {expense.category.name}
-                          </span>
-                        ) : (
-                          <span className="text-gray-500">-</span>
-                        )}
-                      </td>
-
-                      {/* Amount */}
-                      <td
-                        onClick={() => {
-                          if (
-                            activeCell?.expenseId === expense.id &&
-                            activeCell?.field === "amount"
-                          ) {
-                            return;
-                          }
-                          setActiveCell({
-                            expenseId: expense.id,
-                            field: "amount",
-                          });
-                          setDraftValue(String(expense.amount));
-                        }}
-                        className="relative px-4 py-2 text-right font-sans text-sm font-semibold tabular-nums text-emerald-400/80 transition-colors hover:bg-purple-800/10"
-                      >
-                        €
-                        {expense.id === activeCell?.expenseId &&
-                        activeCell.field === "amount" ? (
-                          <input
-                            onBlur={() => handleAmountUpdate(expense)}
-                            onKeyDown={(e) => {
-                              if (e.key === "Enter") {
-                                handleAmountUpdate(expense);
-                              }
-                              if (e.key === "Escape") {
-                                setActiveCell(null);
-                                setDraftValue("");
-                              }
-                            }}
-                            className={`w-full ${saving ? "bg-slate-900" : "bg-slate-800"} text-right absolute inset-0 h-full px-4 py-2  text-white outline-none`}
-                            autoFocus
-                            onChange={(e) => setDraftValue(e.target.value)}
-                            value={draftValue}
-                          />
-                        ) : (
-                          Number(expense.amount).toFixed(2)
-                        )}
-                        <div className="animate-fade-in transition-opacity absolute left-full top-1/2 -translate-y-1/2 pl-2 opacity-0 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 group-focus-within:opacity-100">
-                          <Button
-                            disabled={deleting}
-                            variant="icon"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              handleExpenseDelete(String(expense.id));
-                            }}
-                            className="flex items-center justify-center p-0!  leading-none text-red-400! border-red-400! hover:bg-red-900!"
-                          >
-                            🗑
-                          </Button>
+                        <div className="flex justify-between">
+                          <p>Date</p>
+                          {sortBy === "spentAt" && sortOrder === "asc" && (
+                            <p>↑</p>
+                          )}
+                          {sortBy === "spentAt" && sortOrder === "desc" && (
+                            <p>↓</p>
+                          )}
                         </div>
+                      </th>
+                      <th className="border-r border-gray-800 px-2 sm:px-4 py-2.5 font-sans">
+                        Description
+                      </th>
+                      <th className="w-10 sm:w-40 border-r border-gray-800 px-2 sm:px-4 py-2.5 font-sans">
+                        Category
+                      </th>
+                      <th
+                        className="w-10 sm:w-36 px-4 py-2.5 text-right font-sans cursor-pointer"
+                        onClick={() => handleSort("amount")}
+                      >
+                        <div className="flex justify-between">
+                          <p>Amount</p>
+                          {sortBy === "amount" && sortOrder === "asc" && (
+                            <p>↑</p>
+                          )}
+                          {sortBy === "amount" && sortOrder === "desc" && (
+                            <p>↓</p>
+                          )}
+                        </div>
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-gray-600/70">
+                    {expenses.map((expense) => (
+                      <tr
+                        key={expense.id}
+                        className={`group transition-colors hover:bg-purple-800/10 ${deleting ? "bg-gray-800! text-gray-900! italic" : ""}`}
+                      >
+                        {/* Date */}
+                        <td
+                          onClick={() => {
+                            if (
+                              activeCell?.expenseId === expense.id &&
+                              activeCell?.field === "spentAt"
+                            ) {
+                              return;
+                            }
+                            setActiveCell({
+                              expenseId: expense.id,
+                              field: "spentAt",
+                            });
+                            setDraftValue(expense.spentAt.slice(0, 10));
+                          }}
+                          className="relative border-r border-gray-600/70 px-4 py-2 font-sans text-xs text-gray-300 transition-colors hover:bg-purple-800/10"
+                        >
+                          {expense.id === activeCell?.expenseId &&
+                          activeCell.field === "spentAt" ? (
+                            <input
+                              type="date"
+                              onBlur={() => handleDateUpdate(expense)}
+                              onKeyDown={(e) => {
+                                if (e.key === "Enter") {
+                                  handleDateUpdate(expense);
+                                }
+                                if (e.key === "Escape") {
+                                  setActiveCell(null);
+                                  setDraftValue("");
+                                }
+                              }}
+                              className={`w-full ${saving ? "bg-slate-900" : "bg-slate-800"} [color-scheme:dark] absolute inset-0 h-full px-4 py-2  text-white outline-none`}
+                              autoFocus
+                              onChange={(e) => setDraftValue(e.target.value)}
+                              value={draftValue}
+                            />
+                          ) : (
+                            new Date(expense.spentAt).toLocaleDateString(
+                              "en-US",
+                              {
+                                month: "short",
+                                day: "numeric",
+                                year: "numeric",
+                              },
+                            )
+                          )}
+                        </td>
+
+                        {/* Description */}
+                        <td
+                          onClick={() => {
+                            if (
+                              activeCell?.expenseId === expense.id &&
+                              activeCell?.field === "description"
+                            ) {
+                              return;
+                            }
+                            setActiveCell({
+                              expenseId: expense.id,
+                              field: "description",
+                            });
+                            setDraftValue(expense.description ?? "");
+                          }}
+                          className="max-w-[100px] sm:max-w-xs break-words relative border-r border-gray-600/70 px-4 py-2 text-gray-200 transition-colors hover:bg-purple-800/10"
+                        >
+                          {expense.id === activeCell?.expenseId &&
+                          activeCell.field === "description" ? (
+                            <input
+                              onBlur={() => handleDescriptionUpdate(expense)}
+                              onKeyDown={(e) => {
+                                if (e.key === "Enter") {
+                                  handleDescriptionUpdate(expense);
+                                }
+                                if (e.key === "Escape") {
+                                  setActiveCell(null);
+                                  setDraftValue("");
+                                }
+                              }}
+                              className={`w-full ${saving ? "bg-slate-900" : "bg-slate-800"} absolute inset-0 h-full px-4 py-2  text-white outline-none`}
+                              autoFocus
+                              onChange={(e) => setDraftValue(e.target.value)}
+                              value={draftValue}
+                            />
+                          ) : (
+                            expense.description || "—"
+                          )}
+                        </td>
+
+                        {/* Category */}
+                        <td
+                          onClick={() => {
+                            if (
+                              activeCell?.expenseId === expense.id &&
+                              activeCell?.field === "categoryId"
+                            ) {
+                              return;
+                            }
+                            setActiveCell({
+                              expenseId: expense.id,
+                              field: "categoryId",
+                            });
+                            setDraftValue(
+                              expense.categoryId
+                                ? String(expense.categoryId)
+                                : "",
+                            );
+                          }}
+                          className="max-w-[1px] sm:max-w-xs relative border-r border-gray-600/70 px-4 py-2 transition-colors hover:bg-purple-800/10"
+                        >
+                          {expense.id === activeCell?.expenseId &&
+                          activeCell.field === "categoryId" ? (
+                            <select
+                              onBlur={(e) =>
+                                handleCategoryUpdate(expense, e.target.value)
+                              }
+                              onKeyDown={(e) => {
+                                if (e.key === "Escape") {
+                                  setActiveCell(null);
+                                }
+                              }}
+                              className={`w-full ${saving ? "bg-slate-900" : "bg-slate-800"} absolute inset-0 h-full px-4 py-2  text-white outline-none`}
+                              autoFocus
+                              onChange={(e) => {
+                                handleCategoryUpdate(expense, e.target.value);
+                              }}
+                              value={draftValue}
+                            >
+                              <option
+                                className="bg-gray-900 rounded-sm text-white"
+                                value=""
+                              >
+                                -
+                              </option>
+                              {categories.map((category) => (
+                                <option
+                                  key={category.id}
+                                  className="bg-gray-900 rounded-sm text-white"
+                                  value={category.id}
+                                >
+                                  {category.name}
+                                </option>
+                              ))}
+                            </select>
+                          ) : expense.category ? (
+                            <span
+                              className="inline-block rounded px-2 py-0.5 text-xs text-white"
+                              style={{
+                                backgroundColor:
+                                  expense.category.color || "#6b7280",
+                              }}
+                            >
+                              {expense.category.name}
+                            </span>
+                          ) : (
+                            <span className="text-gray-500">-</span>
+                          )}
+                        </td>
+
+                        {/* Amount */}
+                        <td
+                          onClick={() => {
+                            if (
+                              activeCell?.expenseId === expense.id &&
+                              activeCell?.field === "amount"
+                            ) {
+                              return;
+                            }
+                            setActiveCell({
+                              expenseId: expense.id,
+                              field: "amount",
+                            });
+                            setDraftValue(String(expense.amount));
+                          }}
+                          className="relative px-4 py-2 text-right font-sans text-sm font-semibold tabular-nums text-emerald-400/80 transition-colors hover:bg-purple-800/10"
+                        >
+                          €
+                          {expense.id === activeCell?.expenseId &&
+                          activeCell.field === "amount" ? (
+                            <input
+                              onBlur={() => handleAmountUpdate(expense)}
+                              onKeyDown={(e) => {
+                                if (e.key === "Enter") {
+                                  handleAmountUpdate(expense);
+                                }
+                                if (e.key === "Escape") {
+                                  setActiveCell(null);
+                                  setDraftValue("");
+                                }
+                              }}
+                              className={`w-full ${saving ? "bg-slate-900" : "bg-slate-800"} text-right absolute inset-0 h-full px-4 py-2  text-white outline-none`}
+                              autoFocus
+                              onChange={(e) => setDraftValue(e.target.value)}
+                              value={draftValue}
+                            />
+                          ) : (
+                            Number(expense.amount).toFixed(2)
+                          )}
+                          <div className="animate-fade-in transition-opacity absolute left-full top-1/2 -translate-y-1/2 pl-2 opacity-0 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 group-focus-within:opacity-100">
+                            <Button
+                              disabled={deleting}
+                              variant="icon"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                handleExpenseDelete(String(expense.id));
+                              }}
+                              className="flex items-center justify-center p-0!  leading-none text-red-400! border-red-400! hover:bg-red-900!"
+                            >
+                              🗑
+                            </Button>
+                          </div>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                  <tfoot>
+                    <tr className="border-t-2 border-gray-700 bg-gray-900/80 font-sans">
+                      <td
+                        colSpan={3}
+                        className="border-r border-gray-600/70 px-2 py-2.5 text-right font-sans text-md font-weight-400  text-gray-400"
+                      >
+                        Total:
+                      </td>
+                      <td className="px-4 py-2.5 text-right font-sans text-base font-bold tabular-nums text-emerald-400">
+                        €{totalAmount.toFixed(2)}
                       </td>
                     </tr>
-                  ))}
-                </tbody>
-                <tfoot>
-                  <tr className="border-t-2 border-gray-700 bg-gray-900/80 font-sans">
-                    <td
-                      colSpan={3}
-                      className="border-r border-gray-600/70 px-2 py-2.5 text-right font-sans text-md font-weight-400  text-gray-400"
-                    >
-                      Total:
-                    </td>
-                    <td className="px-4 py-2.5 text-right font-sans text-base font-bold tabular-nums text-emerald-400">
-                      €{totalAmount.toFixed(2)}
-                    </td>
-                  </tr>
-                </tfoot>
-              </table>
+                  </tfoot>
+                </table>
+              </div>
             </div>
           </div>
         )}

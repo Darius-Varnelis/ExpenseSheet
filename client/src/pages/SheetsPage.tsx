@@ -120,9 +120,9 @@ export function SheetsPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-950 text-white p-8">
+    <div className="min-h-screen bg-black text-white p-8 pt-0">
       <div className="max-w-5xl mx-auto">
-        <header className="text-5xl font-extrabold text-white flex justify-center font-sans pb-6 italic">
+        <header className="text-5xl font-extrabold text-white flex justify-start font-sans pb-6 italic">
           <h1>DB Expense Sheet</h1>
         </header>
         {loading && <p>Loading sheets...</p>}
@@ -144,18 +144,18 @@ export function SheetsPage() {
               >
                 <div className="flex justify-center text-3xl">{sheet.name}</div>
                 {sheet.name && (
-                  <div className="right-2 bottom-6 absolute text-gray-500">
+                  <div className="right-2 md:bottom-6 bottom-4 absolute md:text-md text-xs text-gray-500">
                     {
                       sheet.owner
                         .name /* Owner info: sheet.owner.name || sheet.owner.email */
                     }
                   </div>
                 )}
-                <div className="right-2 bottom-1 absolute text-gray-400">
+                <div className="right-2 text-xs md:text-md bottom-1 absolute text-gray-400">
                   {" "}
                   <p> {sheet.owner.email}</p>
                 </div>
-                <div className="absolute left-2 top-1">
+                <div className="absolute left-2 md:text-md text-xs top-1">
                   <p>
                     Categories included:{" "}
                     {
