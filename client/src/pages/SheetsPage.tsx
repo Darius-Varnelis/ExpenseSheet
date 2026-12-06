@@ -123,7 +123,7 @@ export function SheetsPage() {
     <div className="min-h-screen bg-black text-white p-8 pt-0">
       <div className="max-w-5xl mx-auto">
         <header className="text-5xl font-extrabold text-white flex gap-2 justify-start font-sans pb-6 italic">
-          <img src="./public/icon.png" className="h-10 w-10" />
+          <img src="/icon.png" className="h-10 w-10" />
           <h1>DB Expense Sheet</h1>
         </header>
         {loading && <p>Loading sheets...</p>}
