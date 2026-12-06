@@ -122,7 +122,8 @@ export function SheetsPage() {
   return (
     <div className="min-h-screen bg-black text-white p-8 pt-0">
       <div className="max-w-5xl mx-auto">
-        <header className="text-5xl font-extrabold text-white flex justify-start font-sans pb-6 italic">
+        <header className="text-5xl font-extrabold text-white flex gap-2 justify-start font-sans pb-6 italic">
+          <img src="./public/icon.png" className="h-10 w-10" />
           <h1>DB Expense Sheet</h1>
         </header>
         {loading && <p>Loading sheets...</p>}
@@ -131,7 +132,7 @@ export function SheetsPage() {
             {error}
           </div>
         )}
-        {!loading && !error && sheets.length === 0 && <p>No sheets yet...</p>}
+        {!loading && !error && sheets.length === 0 && <p>No sheets yet</p>}
         <div className="grid grid-cols-1 md:grid-cols-1 gap-1">
           {sheets.map((sheet) => (
             <div
