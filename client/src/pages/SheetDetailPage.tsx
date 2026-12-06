@@ -1,5 +1,5 @@
 import { useParams, Link } from 'react-router-dom';
-import { useState , useEffect, act} from 'react';
+import { useState , useEffect} from 'react';
 import type { SubmitEvent } from 'react';
 import type { Sheet, Expense, Category } from '../types';
 import { fetchSheetsById } from '../api/sheets';
@@ -152,6 +152,32 @@ export function SheetDetailPage() {
         setSaving(false);
       }}
 
+    async function handleDateUpdate(expense: Expense){
+      if(!id){
+        return;
+      }
+      if(!activeCell || saving || !draftValue) {
+        return;
+      }
+      if(draftValue === (expense.spentAt.slice(0,11))){
+        setActiveCell(null);
+        return;
+      }
+      try{
+        setSaving(true);
+      await updateExpense(expense.id, {spentAt: draftValue});
+      const expenses = await fetchExpenses(id);
+      setExpenses(expenses.data);
+      setDraftValue(''); 
+      setActiveCell(null);
+    } catch(err){
+      setError(err instanceof Error ? err.message : 'Unable to update date')
+    }
+      finally{
+        setSaving(false);
+      }}
+
+
 
     return (
       <div className="min-h-screen bg-black text-white p-8">
@@ -250,12 +276,16 @@ export function SheetDetailPage() {
 
 
                       {/* Date */}
-                      <td className="border-r border-gray-600/70 px-4 py-2 font-sans text-xs text-gray-300 transition-colors hover:bg-purple-800/10">
-                        {new Date(expense.spentAt).toLocaleDateString("en-US", {
+                      <td onClick = {() => {if(activeCell?.expenseId === expense.id && activeCell?.field === 'spentAt'){return;}
+                                            setActiveCell({expenseId: expense.id, field:'spentAt'})
+                                            setDraftValue(expense.spentAt.slice(0,11))}}
+                      className="relative border-r border-gray-600/70 px-4 py-2 font-sans text-xs text-gray-300 transition-colors hover:bg-purple-800/10">
+                        
+                        {expense.id === activeCell?.expenseId && activeCell.field === 'spentAt' ? <input type = "date" onBlur = {() => handleDateUpdate(expense)} onKeyDown={(e) => {if(e.key === 'Enter'){handleDateUpdate(expense);} if(e.key === 'Escape'){setActiveCell(null); setDraftValue('')}}} className = {`w-full ${saving ? 'bg-slate-900' : 'bg-slate-800'} [color-scheme:dark] absolute inset-0 h-full px-4 py-2  text-white outline-none`} autoFocus onChange = {(e) => setDraftValue(e.target.value)} value = {draftValue}/>:  new Date(expense.spentAt).toLocaleDateString("en-US", {
                           month: "short",
                           day: "numeric",
                           year: "numeric",
-                        })}
+                        })} 
                       </td>
 
                       {/* Description */}
