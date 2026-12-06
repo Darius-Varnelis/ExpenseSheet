@@ -717,7 +717,8 @@ export function SheetDetailPage() {
                   type="button"
                   onClick={() => setCreatingCategory(true)}
                   variant="icon"
-                  className="flex items-center justify-center p-0!  mt-2 leading-none"
+                  size="sm"
+                  className="flex items-center justify-center p-0!  -translate-x-2 mt-2 leading-none"
                 >
                   +
                 </Button>
@@ -767,11 +768,13 @@ export function SheetDetailPage() {
                 <p className="">Submitting...</p>
               </div>
             )}
-            <div className="flex justify-end m-0 translate-x-3 -translate-y-3">
+
+            <div className="flex justify-between m-0 ">
+              <p className="-translate-y-">Create a new category:</p>
               <Button
                 disabled={submitting}
                 type="button"
-                className="flex items-center justify-center p-0! leading-none "
+                className="flex items-center justify-center p-0! leading-none translate-x-3 -translate-y-3 "
                 size="sm"
                 variant="icon"
                 onClick={() => {
