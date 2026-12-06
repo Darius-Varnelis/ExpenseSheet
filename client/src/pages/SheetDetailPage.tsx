@@ -799,7 +799,7 @@ export function SheetDetailPage() {
                 <input
                   disabled={submitting}
                   type="color"
-                  className=" [color-scheme:dark]  bg-slate-800 rounded-sm p-1 pl-2 h-11 w-11 justify-center flex"
+                  className=" [color-scheme:dark]  bg-slate-800 rounded-sm  p-1.5 h-11 w-11 justify-center flex"
                   value={categoryColor}
                   onChange={(e) => setCategoryColor(e.target.value)}
                   placeholder="Select Color"
@@ -809,6 +809,7 @@ export function SheetDetailPage() {
                 <Button
                   disabled={submitting}
                   className=" "
+                  variant="secondary"
                   type="submit"
                   size="sm"
                 >
@@ -858,13 +859,14 @@ export function SheetDetailPage() {
           </div>
         </div>
 
-        <div className="flex flex-wrap gap-2">
+        <div className="flex justify-between md:justify-start flex-wrap gap-2 mb-2">
           <input
             value={searchQuery}
-            className="bg-slate-800 rounded-sm p-1 pl-2 mt-0"
+            className="bg-slate-800 rounded-sm h-8 "
             onChange={(e) => setSearchQuery(e.target.value)}
           />
           <select
+            className="bg-slate-800 col-span-4 rounded-sm p-1 pl-2  ml-0 text-white"
             value={filterCategoryId}
             onChange={(e) => {
               setFilterCategoryId(e.target.value);
@@ -898,6 +900,7 @@ export function SheetDetailPage() {
           )}
           <select
             value={limit}
+            className="bg-slate-800 col-span-4 rounded-sm p-0 ml-0 text-white"
             onChange={(e) => {
               setLimit(Number(e.target.value));
               setPage(1);
@@ -916,9 +919,9 @@ export function SheetDetailPage() {
               100
             </option>
           </select>
-          <div className="text-right flex-1 ">
+          <div className="text-right flex-1 self-end trasnlate-y-1 md:translate-y-2 ">
             {!loading && totalExpenses > 0 && (
-              <span className="text-sm font-sans text-gray-400  mr-0 sm:mr-11 mt-4.5 ">
+              <span className="text-sm font-sans text-gray-400 self-end mr-0 sm:mr-11 mt-4.5 ">
                 {totalExpenses} row{totalExpenses === 1 ? "" : "s"}
               </span>
             )}

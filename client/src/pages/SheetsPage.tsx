@@ -122,13 +122,16 @@ export function SheetsPage() {
   return (
     <div className="min-h-screen bg-black text-white p-8 pt-0">
       <div className="max-w-5xl mx-auto">
-        <header className="text-5xl font-extrabold text-white flex gap-2 justify-start font-sans pb-6 italic">
-          <img src="/icon.png" className="h-10 w-10" />
-          <h1>DB Expense Sheet</h1>
+        <header className="text-5xl font-extrabold text-white flex place-content-between gap-2  font-sans pb-6 italic">
+          <h1 className="translate-y-5">DB Expense Sheet</h1>
+          <img
+            src="/icon.png"
+            className="self-end h-10 w-10 rounded-sm translate-y-5"
+          />
         </header>
         {loading && <p>Loading sheets...</p>}
         {error && (
-          <div className="text-red-400 bg-red-950/50 p-4 rounded font-sans">
+          <div className="text-red-400 bg-red-950/50 p-4 rounded-sm font-sans">
             {error}
           </div>
         )}
@@ -223,10 +226,10 @@ export function SheetsPage() {
           className={`animate-fade-in fixed inset-0  backdrop-blur-xs flex items-center justify-center z-50 p-4 transition-opacity ${submitting ? "pointer-events-none" : ""}`}
         >
           <div
-            className={`relative bg-gray-900 border backdrop-blur-xl  border-slate-700 rounded-xl p-6 max-w-md   `}
+            className={`relative bg-gray-900 border backdrop-blur-xl  border-slate-700 rounded-sm p-6 max-w-md   `}
           >
             {submitting && (
-              <div className=" absolute align-items inset-0 bg-black/70 backdrop-blur-xl rounded-xl border-black flex justify-center items-center z-5">
+              <div className=" absolute align-items inset-0 bg-black/70 backdrop-blur-xl rounded-sm border-black flex justify-center items-center z-5">
                 <p className=""> Submitting</p>
               </div>
             )}
@@ -270,7 +273,7 @@ export function SheetsPage() {
           className={`animate-fade-in fixed inset-0  backdrop-blur-xs flex items-center justify-center z-50 p-4 transition-opacity ${submitting ? "pointer-events-none" : ""}`}
         >
           <div
-            className={`bg-gray-900 flex flex-wrap gap-2 justify-center border backdrop-blur-xl min-h-30 border-slate-700 rounded-xl p-6 max-w-md w-full  `}
+            className={`bg-gray-900 flex flex-wrap gap-2 justify-center border backdrop-blur-xl min-h-30 border-slate-700 rounded-sm p-6 max-w-md w-full  `}
           >
             <p className="flex justify-center">
               Are you sure you want to delete this sheet?

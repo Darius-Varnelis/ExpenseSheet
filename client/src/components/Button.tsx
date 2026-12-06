@@ -4,8 +4,8 @@ const baseClasses =
   "text-md text-white font-sans border border-gray-100/70 bg-gray-900 transition-colors duration-200 hover:bg-purple-800/50 cursor-pointer transition-transform duration-200 hover:scale-105 active:scale-95";
 
 const variantClasses = {
-  primary: "font-extrabold rounded-xl",
-  secondary: "rounded-xl",
+  primary: "font-extrabold rounded-sm",
+  secondary: "rounded-sm",
   icon: "rounded-full w-8 h-8",
 };
 const sizeClasses = {
