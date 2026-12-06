@@ -1,15 +1,38 @@
 import { useParams, Link } from 'react-router-dom';
-import { useState , useEffect} from 'react';
-import type { Sheet, Expense } from '../types';
+import { useState , useEffect, act} from 'react';
+import type { SubmitEvent } from 'react';
+import type { Sheet, Expense, Category } from '../types';
 import { fetchSheetsById } from '../api/sheets';
-import { fetchExpenses } from '../api/expenses';
+import { fetchExpenses, createExpense, updateExpense } from '../api/expenses';
+import { Button } from '../components/Button';
+import { createCategory, fetchCategories } from '../api/categories';
 
 export function SheetDetailPage() {
     const [sheet, setSheet] = useState<Sheet | null>(null);
     const [expenses, setExpenses] = useState<Expense[]>([]);
+    const [categories, setCategories] = useState<Category[]>([]);
+
     const [loading, setLoading] = useState<boolean>(true);
     const [error, setError] = useState<string | null>(null);
     const { id } = useParams<{ id: string }>();
+
+    const [creatingExpense, setCreatingExpense] = useState<boolean>(false);
+    const [amount, setAmount] = useState<string>('');
+    const [description, setDescription] = useState<string>('');
+    const [spentAt, setSpentAt] = useState<string>('');
+    const [categoryId, setCategoryId] = useState<string>('');
+    const [submitting, setSubmitting] = useState<boolean>(false);
+    const [formError, setFormError] = useState<string | null>(null);
+
+    const [creatingCategory, setCreatingCategory] = useState<boolean>(false);
+    const [categoryName, setCategoryName] = useState<string>('');
+    const [categoryColor, setCategoryColor] = useState<string>('#888888');
+    const [categoryError, setCategoryError] = useState<string>('');
+
+    const [activeCell, setActiveCell] = useState<{expenseId: number; field: 'spentAt' | 'description' | 'categoryId' | 'amount'} | null>(null);
+    const [draftValue, setDraftValue] = useState<string>('');
+    const [saving, setSaving] = useState<boolean>(false);
+
     useEffect(() => {
     
       if (!id) return;
@@ -25,7 +48,11 @@ export function SheetDetailPage() {
           
           const expensesRes = await fetchExpenses(sheetId);
           
-          setExpenses(expensesRes.data);
+          setExpenses(expensesRes.data)
+
+          const categories = await fetchCategories(sheetId);
+
+          setCategories(categories);
 
         } catch (err) {
           setError(err instanceof Error ? err.message : 'Failed to load sheet details');
@@ -38,9 +65,139 @@ export function SheetDetailPage() {
     }, [id]);
     const totalAmount = expenses.reduce((sum, exp) => sum + (Number(exp.amount) || 0), 0);
 
+    async function handleExpenseCreate(e: SubmitEvent<HTMLFormElement>){
+        e.preventDefault();
+        if(!id){
+          return;
+        }
+        if ((!amount.trim() || Number.isNaN(Number(amount)) || Number(amount) <= 0)) {
+          setFormError('Invalid expense amount');
+          return;
+        }
+        try {
+           setFormError('');
+          setSubmitting(true);
+          await createExpense(id, {
+            amount: Number(amount),
+            description: description.trim() || undefined,
+            spentAt: spentAt || undefined,
+            categoryId: categoryId ? Number(categoryId) : undefined,
+          })
+          
+          const expensesRes = await fetchExpenses(id);
+          
+          setExpenses(expensesRes.data);
+          setAmount('');
+          setDescription('');
+          setSpentAt('');
+          setCategoryId('');
+          setCreatingExpense(false);
+        } catch (err) {
+          setFormError(err instanceof Error ? err.message : 'Unable to create expense')
+        } finally{
+          setSubmitting(false);
+        }   
+       }
+    async function handleCategoryCreate(e: SubmitEvent<HTMLFormElement>){
+      e.preventDefault();
+      if(!id){
+        return;
+      }
+      if (!categoryName.trim()){
+        setCategoryError('Enter a category name');
+        return;
+      }
+      try {
+        setCategoryError('');
+        setSubmitting(true);
+        const created = await createCategory(id, {name: categoryName.trim(),color: categoryColor});
+        setCategoryId(String(created.id));
+        setCategoryColor('#888888');
+        setCategoryName('');
+        const categories = await fetchCategories(id);
+        setCategories(categories);
+        setCreatingCategory(false);
+      } catch (err){
+          setCategoryError(err instanceof Error ? err.message : 'Unable to create category')
+      } finally {
+        setSubmitting(false);
+      }
+    }
+
+    async function handleDescriptionUpdate(expense: Expense){
+      if(!activeCell || saving) {
+        return;
+      }
+      if(draftValue.trim() === (expense.description ?? '')){
+        setActiveCell(null);
+        return;
+      }
+      try{
+        setSaving(true);
+      const resexpense = await updateExpense(expense.id, {description: draftValue.trim()});
+      setExpenses((prev) => prev.map((exp) => {
+        if(exp.id === expense.id){
+          return resexpense;
+        }
+        else{
+          return exp;
+        }
+      }))
+      setDraftValue(''); 
+      setActiveCell(null);
+    } catch(err){
+      setError(err instanceof Error ? err.message : 'Unable to update description')
+    }
+      finally{
+        setSaving(false);
+      }}
+
+
     return (
       <div className="min-h-screen bg-black text-white p-8">
+        {creatingExpense &&  <div className={`animate-fade-in fixed inset-0  backdrop-blur-xs flex items-center justify-center z-50 p-4 transition-opacity ${submitting ? 'pointer-events-none' : ''}`}>
+                                <div className={`relative bg-gray-900 border backdrop-blur-xl  border-slate-700 rounded-xl p-6 max-w-md   `}>
+                                    {submitting && <div className = " absolute align-items inset-0 bg-black/70 backdrop-blur-xl rounded-xl border-black flex justify-center items-center z-5"><p className = ""> Submitting</p></div>}
+                                    <form className="flex flex-col items-center gap-2 " onSubmit = {handleExpenseCreate}>
+                                        <input disabled = {submitting} className = " w-full bg-slate-800 rounded-sm p-1 pl-2 mt-2" value = {description} onChange={(e) => setDescription(e.target.value)} placeholder="Enter description"/>
+                                        <div className="grid grid-cols-10 gap-3">
+                                          <input disabled = {submitting} className = "w-full col-span-5  bg-slate-800 rounded-sm p-1 pl-2 mt-2" value = {amount} onChange={(e) => setAmount(e.target.value)} placeholder="Enter amount"/>
+                                          <select className = "w-full bg-slate-800 col-span-4 rounded-sm p-1 pl-2 mt-2 ml-0 text-white" value = {categoryId} onChange = {(e) => setCategoryId(e.target.value)}>
+                                            <option className = "bg-gray-900 rounded-sm text-white" value = "">-</option>
+                                            {categories.map((category) => (
+                                            <option key = {category.id} className = "bg-gray-900 rounded-sm text-white" value = {category.id}>{category.name}</option>))}
+                                          </select>
+                                          <Button type = "button" onClick={() => setCreatingCategory(true)} variant="icon" className = "flex items-center justify-center p-0!  mt-2 leading-none">+</Button>
+                                        </div>
+                                        <input type="date" disabled = {submitting} className = "w-full [color-scheme:dark]  bg-slate-800 rounded-sm p-1 pl-2 mt-2" value = {spentAt} onChange={(e) => setSpentAt(e.target.value)} placeholder="Enter date"/>
+                                        <div className = "flex justify-end gap-2 mt-2">
+                                        <Button disabled = {submitting} className = ' ' type = "submit">Submit</Button>
+                                        <Button disabled = {submitting} className = ' ' onClick={() => {setCreatingExpense(false);
+                                                                setFormError('');
+                                        }}>Cancel</Button></div>
+                                       
+                                    </form>
+                                     {formError && <div > <p className='text-red-400'>{formError}</p></div>}
+                                </div>
+                              {creatingCategory && <div className={`animate-fade-in fixed inset-0  backdrop-blur-xs flex items-center justify-center z-50 p-4 transition-opacity ${submitting ? 'pointer-events-none' : ''}`}>
+                                                      <div className={`relative bg-gray-900 border backdrop-blur-xl  border-slate-700 rounded-xl p-6 max-w-md   `}>
+                                                    <form className="flex flex-col items-center gap-2 " onSubmit = {handleCategoryCreate}>
+                                                      <div className="flex justify-center gap-2">
+                                                      <input disabled = {submitting} className = "  bg-slate-800 rounded-sm p-1 pl-2 mt-2" value = {categoryName} onChange={(e) => setCategoryName(e.target.value)} placeholder="Enter category name"/>
+                                                      <input disabled = {submitting} type = "color" className = " [color-scheme:dark]  bg-slate-800 rounded-sm p-1 pl-2 mt-2" value = {categoryColor} onChange={(e) => setCategoryColor(e.target.value)} placeholder="Select Color"/>
+                                                      </div>
+                                                      <div className = "flex justify-end gap-2 mt-2">
+                                        <Button disabled = {submitting} className = ' ' type = "submit" size='sm'>Submit</Button>
+                                        <Button disabled = {submitting} className = ' ' size = 'sm' onClick={() => {setCreatingCategory(false);
+                                                                setFormError('');
+                                        }}>Cancel</Button></div>
+                                                    </form>
+                                                    {categoryError && <p className="text-red-400 text-sm">{categoryError}</p>}
+                                                    </div>
+                                                  </div>}  
+                            </div>} 
         <div className=" mx-auto">
+          <Button variant = "icon" size = "md" className = "flex items-center justify-center p-0! leading-none" onClick = {() => setCreatingExpense(true)}>+</Button>
           <Link to="/" className="text-purple-400 hover:underline">
             Back to all sheets
           </Link>
@@ -102,8 +259,11 @@ export function SheetDetailPage() {
                       </td>
 
                       {/* Description */}
-                      <td className="border-r border-gray-600/70 px-4 py-2 text-gray-200 transition-colors hover:bg-purple-800/10">
-                        {expense.description || "—"}
+                      <td onClick = {() => {if(activeCell?.expenseId === expense.id && activeCell?.field === 'description'){return;}
+                                            setActiveCell({expenseId: expense.id, field:'description'})
+                                            setDraftValue(expense.description ?? '')}}className="relative border-r border-gray-600/70 px-4 py-2 text-gray-200 transition-colors hover:bg-purple-800/10">
+                        
+                        {expense.id === activeCell?.expenseId && activeCell.field === 'description' ? <input onBlur = {() => handleDescriptionUpdate(expense)} onKeyDown={(e) => {if(e.key === 'Enter'){handleDescriptionUpdate(expense);} if(e.key === 'Escape'){setActiveCell(null); setDraftValue('')}}} className = {`w-full ${saving ? 'bg-slate-900' : 'bg-slate-800'} absolute inset-0 h-full px-4 py-2  text-white outline-none`} autoFocus onChange = {(e) => setDraftValue(e.target.value)} value = {draftValue}/>: expense.description || "—" }
                       </td>
 
                       {/* Category */}
@@ -124,7 +284,7 @@ export function SheetDetailPage() {
 
                       {/* Amount */}
                       <td className="px-4 py-2 text-right font-sans text-sm font-semibold tabular-nums text-emerald-400/80 transition-colors hover:bg-purple-800/10">
-                        ${Number(expense.amount).toFixed(2)}
+                        €{Number(expense.amount).toFixed(2)}
                       </td>
                     </tr>
                   ))}
@@ -138,7 +298,7 @@ export function SheetDetailPage() {
                       Total:
                     </td>
                     <td className="px-4 py-2.5 text-right font-sans text-base font-bold tabular-nums text-emerald-400">
-                      ${totalAmount.toFixed(2)}
+                      €{totalAmount.toFixed(2)}
                     </td>
                   </tr>
                 </tfoot>

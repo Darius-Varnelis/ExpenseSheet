@@ -1,4 +1,4 @@
-import type { Expense, ExpensesResponse } from "../types";
+import type { Expense, ExpensesResponse, CreateExpenseInput } from "../types";
 export async function fetchExpenses(sheetId: string | number): Promise<ExpensesResponse>{
     const res = await fetch(`/api/sheets/${sheetId}/expenses`, {credentials: 'include'})
     if (!res.ok) {
@@ -6,4 +6,45 @@ export async function fetchExpenses(sheetId: string | number): Promise<ExpensesR
         throw new Error(errorData.error || 'Failed to fetch expenses');
     }
     return res.json();
+}
+
+export async function createExpense(sheetId: string | number, { amount, description, spentAt, categoryId}:CreateExpenseInput): Promise<Expense>{
+    const res = await fetch(
+        `/api/sheets/${sheetId}/expenses`,{
+        method: 'POST',
+        credentials: 'include',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({amount, description, spentAt, categoryId})    
+    })
+    if (!res.ok){
+        const errorData = await res.json().catch(() => ({}));
+        throw new Error(errorData.error || 'Failed to create expense')
+    }
+    return res.json();
+}
+
+export async function updateExpense(id: string | number, { amount, description, spentAt, categoryId}:Partial<CreateExpenseInput>): Promise<Expense>{
+    const res = await fetch(
+        `/api/expenses/${id}`,{
+        method: 'PUT',
+        credentials: 'include',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({amount, description, spentAt, categoryId})    
+    })
+    if (!res.ok){
+        const errorData = await res.json().catch(() => ({}));
+        throw new Error(errorData.error || 'Failed to update expense')
+    }
+    return res.json();
+}
+export async function deleteExpense(id: string | number): Promise<void>{
+    const res = await fetch(
+        `/api/expenses/${id}`,{
+        method: 'DELETE',
+        credentials: 'include',    
+    })
+    if (!res.ok){
+        const errorData = await res.json().catch(() => ({}));
+        throw new Error(errorData.error || 'Failed to delete expense')
+    }
 }

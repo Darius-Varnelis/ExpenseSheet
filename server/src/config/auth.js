@@ -8,7 +8,7 @@ export const authConfig = {
     callbacks: {
         session({session, user}){
             if (session.user){
-                user.id = session.user.id;  
+                session.user.id = user.id;  
             }
             return session;
         },
@@ -21,6 +21,15 @@ export const authConfig = {
                 return `${clientUrl}${url}`;
             }
             return clientUrl;
+        }
+    },
+    events: {
+        async signIn({user,profile}) {
+            if (user?.id && profile?.picture  && profile.picture !== user.image){
+                await prisma.user.update({where: {id: user.id},
+                    data: {image: profile.picture}}
+                )
+            }
         }
     }
 }

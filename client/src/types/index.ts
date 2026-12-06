@@ -1,5 +1,6 @@
 export interface User {
     id: string;
+    image?: string | null;
     name: string | null;
     email: string;
 }
@@ -33,10 +34,22 @@ export interface ExpensesResponse {
 export interface Expense {
     id: number;
     amount: number;
-    description: string;
+    description: string | null;
     spentAt: string;
-    sheetId: number;
+    sheetId: number; 
     categoryId: number | null;
     category: Category | null;
     creator: {id: string; name: string | null};
+}
+
+export interface CreateExpenseInput {
+    amount: number;
+    description?: string;
+    spentAt?: string;
+    categoryId?: number;
+}
+
+export interface CreateCategoryInput {
+    name: string;
+    color?: string;
 }

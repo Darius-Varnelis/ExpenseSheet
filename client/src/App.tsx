@@ -15,8 +15,10 @@ function App() {
   }
   return (
     <BrowserRouter>
-  {user && (  
-                <Button type="button" onClick={handleSignOut} className = "absolute top-3 right-3">Sign Out</Button> 
+  {user && (  <div className='absolute top-3 right-3 flex items-center gap-3'>
+                {user.image ? <img src={user.image} className="h-8 w-8 rounded-full object-cover" referrerPolicy='no-referrer'/>: <div className="h-8 w-8 rounded-full flex items-center justify-center bg-slate-700 text-white text-sm font-semibold">{user.name?.[0] ?? user.email[0]}</div>}
+                <Button type="button" onClick={handleSignOut}>Sign Out</Button> 
+              </div>
            )}
       <Routes>
         <Route path="/" element={user ? <SheetsPage /> : <Navigate to="/login" replace />} />

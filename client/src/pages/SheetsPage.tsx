@@ -126,7 +126,7 @@ export function SheetsPage(){
         <div className="max-w-5xl mx-auto">
 
         <header className="text-5xl font-extrabold text-white flex justify-center font-sans pb-6 italic">
-        <h1>Expense Sheet</h1>
+        <h1>DB Expense Sheet</h1>
         </header>
         {loading && <p>Loading sheets...</p>}
         {error && <div className="text-red-400 bg-red-950/50 p-4 rounded font-sans">{error}</div>}
@@ -135,8 +135,8 @@ export function SheetsPage(){
         )}
         <div className="grid grid-cols-1 md:grid-cols-1 gap-1">
             {sheets.map((sheet) => (
-            <div  key={sheet.id}  className = "relative">
-            <Link  to={`/sheets/${sheet.id}`} className="block bg-slate-800/50 p-10 rounded-sm border border-slate-700 transition hover:bg-purple-500/50 hover:border-purple-900  ">
+            <div  key={sheet.id}  className = "relative transition   duration-200 hover:scale-101 active:scale-99 ">
+            <Link  to={`/sheets/${sheet.id}`} className="block transition hover:bg-purple-500/50 hover:border-purple-900 bg-slate-800/50 p-10 rounded-sm border border-slate-700 ">
                 <div className="flex justify-center text-3xl">{sheet.name}</div>
                 {sheet.name && <div className="right-2 bottom-6 absolute text-gray-500">{sheet.owner.name/* Owner info: sheet.owner.name || sheet.owner.email */}</div>}<div  className="right-2 bottom-1 absolute text-gray-400"> <p> {sheet.owner.email}</p></div>
                 <div className="absolute left-2 top-1"><p>Categories included: {/* Categories preview or count: sheet.categories.length */sheet.categories.length}</p></div>
@@ -164,7 +164,7 @@ export function SheetsPage(){
             {formError && <p className="text-red-400 text-sm mt-1">{formError}</p>}
         </form>
          {editingSheet &&   <div className={`animate-fade-in fixed inset-0  backdrop-blur-xs flex items-center justify-center z-50 p-4 transition-opacity ${submitting ? 'pointer-events-none' : ''}`}>
-                                <div className={`bg-gray-900 border backdrop-blur-xl  border-slate-700 rounded-xl p-6 max-w-md   `}>
+                                <div className={`relative bg-gray-900 border backdrop-blur-xl  border-slate-700 rounded-xl p-6 max-w-md   `}>
                                     {submitting && <div className = " absolute align-items inset-0 bg-black/70 backdrop-blur-xl rounded-xl border-black flex justify-center items-center z-5"><p className = ""> Submitting</p></div>}
                                     <form className="flex flex-wrap justify-center items-center gap-2 " onSubmit = {handleUpdateSheet}>
                                         <input disabled = {submitting} className = "  bg-slate-800 rounded-sm p-1 pl-2 mt-2" value = {editName} onChange={(e) => setEditName(e.target.value)} placeholder="Enter new name"/>
@@ -186,6 +186,7 @@ export function SheetsPage(){
                                                                 setDeleteError('');
                                         }}>Cancel</Button>
                                 </div>
+                                {deleteError && <p className="text-red-400 text-sm w-full text-center">{deleteError}</p>}
                             </div>}
                 
     </div>
