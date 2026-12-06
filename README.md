@@ -11,10 +11,19 @@ DB Expense Sheet is a custom built expense tracking tool, created with efficienc
 ### Features
 
 - Logging expenses
+<p align="left"><img src="./client/public/Creating.png" alt="Project icon" width="600" /></p>
+
 - Inline expense editing
+
+<p align="left"><img src="./client/public/InlineEditing.png" alt="Project icon" width="600" /></p>
+
 - Easy organization with custom color-coded categories
+
+<p align="left"><img src="./client/public/Categories.png" alt="Project icon" width="600" /></p>
+
 - Filtering, pagination, search and sort support.
 
+<p align="left"><img src="./client/public/Filters.png" alt="Project icon" width="600" /></p>
 ## Tech Stack
 
 ### Frontend
