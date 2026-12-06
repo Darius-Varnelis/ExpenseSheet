@@ -1173,28 +1173,41 @@ export function SheetDetailPage() {
                           }}
                           className="relative px-4 py-2 text-right font-sans text-sm font-semibold tabular-nums text-emerald-400/80 transition-colors hover:bg-purple-800/10"
                         >
-                          €
-                          {expense.id === activeCell?.expenseId &&
-                          activeCell.field === "amount" ? (
-                            <input
-                              onBlur={() => handleAmountUpdate(expense)}
-                              onKeyDown={(e) => {
-                                if (e.key === "Enter") {
-                                  handleAmountUpdate(expense);
-                                }
-                                if (e.key === "Escape") {
-                                  setActiveCell(null);
-                                  setDraftValue("");
-                                }
+                          <div className="flex justify-between items-center gap-2">
+                            €
+                            {expense.id === activeCell?.expenseId &&
+                            activeCell.field === "amount" ? (
+                              <input
+                                onBlur={() => handleAmountUpdate(expense)}
+                                onKeyDown={(e) => {
+                                  if (e.key === "Enter") {
+                                    handleAmountUpdate(expense);
+                                  }
+                                  if (e.key === "Escape") {
+                                    setActiveCell(null);
+                                    setDraftValue("");
+                                  }
+                                }}
+                                className={`w-full ${saving ? "bg-slate-900" : "bg-slate-800"} text-right absolute inset-0 h-full px-4 py-2  text-white outline-none`}
+                                autoFocus
+                                onChange={(e) => setDraftValue(e.target.value)}
+                                value={draftValue}
+                              />
+                            ) : (
+                              Number(expense.amount).toFixed(2)
+                            )}
+                            <Button
+                              disabled={deleting}
+                              variant="icon"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                handleExpenseDelete(String(expense.id));
                               }}
-                              className={`w-full ${saving ? "bg-slate-900" : "bg-slate-800"} text-right absolute inset-0 h-full px-4 py-2  text-white outline-none`}
-                              autoFocus
-                              onChange={(e) => setDraftValue(e.target.value)}
-                              value={draftValue}
-                            />
-                          ) : (
-                            Number(expense.amount).toFixed(2)
-                          )}
+                              className="animate-fade-in transition-opacity  opacity-0 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 group-focus-within:opacity-100 md:hidden flex items-center justify-center p-0!   text-red-400! border-red-400! hover:bg-red-900!"
+                            >
+                              🗑
+                            </Button>
+                          </div>
                           <div className="animate-fade-in transition-opacity absolute left-full top-1/2 -translate-y-1/2 pl-2 opacity-0 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 group-focus-within:opacity-100">
                             <Button
                               disabled={deleting}
@@ -1203,7 +1216,7 @@ export function SheetDetailPage() {
                                 e.stopPropagation();
                                 handleExpenseDelete(String(expense.id));
                               }}
-                              className="flex items-center justify-center p-0!  leading-none text-red-400! border-red-400! hover:bg-red-900!"
+                              className="hidden md:block flex items-center justify-center p-0!  leading-none text-red-400! border-red-400! hover:bg-red-900!"
                             >
                               🗑
                             </Button>
