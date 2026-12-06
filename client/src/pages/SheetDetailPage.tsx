@@ -974,7 +974,7 @@ export function SheetDetailPage() {
                       <th className="border-r border-gray-800 px-1.5 sm:px-4 py-2.5 font-sans">
                         Description
                       </th>
-                      <th className="w-10 sm:w-40 border-r border-gray-800 px-1.5 sm:px-4 py-2.5 font-sans">
+                      <th className="w-10 sm:w-40 border-r border-gray-800 px-1.3 sm:px-4 py-2.5 font-sans">
                         Category
                       </th>
                       <th
