@@ -1,4 +1,4 @@
-import type { Expense, ExpensesResponse, CreateExpenseInput } from "../types";
+import type { Expense, ExpensesResponse, CreateExpenseInput, UpdateExpenseInput } from "../types";
 export async function fetchExpenses(sheetId: string | number): Promise<ExpensesResponse>{
     const res = await fetch(`/api/sheets/${sheetId}/expenses`, {credentials: 'include'})
     if (!res.ok) {
@@ -23,7 +23,7 @@ export async function createExpense(sheetId: string | number, { amount, descript
     return res.json();
 }
 
-export async function updateExpense(id: string | number, { amount, description, spentAt, categoryId}:Partial<CreateExpenseInput>): Promise<Expense>{
+export async function updateExpense(id: string | number, { amount, description, spentAt, categoryId}:UpdateExpenseInput): Promise<Expense>{
     const res = await fetch(
         `/api/expenses/${id}`,{
         method: 'PUT',

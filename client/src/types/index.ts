@@ -53,3 +53,10 @@ export interface CreateCategoryInput {
     name: string;
     color?: string;
 }
+
+export interface UpdateExpenseInput {
+    amount?: number;
+    description?: string;
+    spentAt?: string;
+    categoryId?: number | null;
+}

@@ -177,6 +177,34 @@ export function SheetDetailPage() {
         setSaving(false);
       }}
 
+    async function handleCategoryUpdate(expense: Expense){
+      if(!activeCell || saving) {
+        return;
+      }
+      const nextCategoryId = draftValue ? Number(draftValue) : null;
+      if(nextCategoryId === expense.categoryId){
+        setActiveCell(null);
+        return;
+      }
+      try{
+        setSaving(true);
+      const resexpense = await updateExpense(expense.id, {categoryId: nextCategoryId});
+      setExpenses((prev) => prev.map((exp) => {
+        if(exp.id === expense.id){
+          return resexpense;
+        }
+        else{
+          return exp;
+        }
+      }))
+      setDraftValue(''); 
+      setActiveCell(null);
+    } catch(err){
+      setError(err instanceof Error ? err.message : 'Unable to update category')
+    }
+      finally{
+        setSaving(false);
+      }}
 
 
     return (
@@ -278,7 +306,7 @@ export function SheetDetailPage() {
                       {/* Date */}
                       <td onClick = {() => {if(activeCell?.expenseId === expense.id && activeCell?.field === 'spentAt'){return;}
                                             setActiveCell({expenseId: expense.id, field:'spentAt'})
-                                            setDraftValue(expense.spentAt.slice(0,11))}}
+                                            setDraftValue(expense.spentAt.slice(0,10))}}
                       className="relative border-r border-gray-600/70 px-4 py-2 font-sans text-xs text-gray-300 transition-colors hover:bg-purple-800/10">
                         
                         {expense.id === activeCell?.expenseId && activeCell.field === 'spentAt' ? <input type = "date" onBlur = {() => handleDateUpdate(expense)} onKeyDown={(e) => {if(e.key === 'Enter'){handleDateUpdate(expense);} if(e.key === 'Escape'){setActiveCell(null); setDraftValue('')}}} className = {`w-full ${saving ? 'bg-slate-900' : 'bg-slate-800'} [color-scheme:dark] absolute inset-0 h-full px-4 py-2  text-white outline-none`} autoFocus onChange = {(e) => setDraftValue(e.target.value)} value = {draftValue}/>:  new Date(expense.spentAt).toLocaleDateString("en-US", {
@@ -297,8 +325,14 @@ export function SheetDetailPage() {
                       </td>
 
                       {/* Category */}
-                      <td className="border-r border-gray-600/70 px-4 py-2 transition-colors hover:bg-purple-800/10">
-                        {expense.category ? (
+                      <td onClick = {() => {if(activeCell?.expenseId === expense.id && activeCell?.field === 'categoryId'){return;}
+                                            setActiveCell({expenseId: expense.id, field:'categoryId'})
+                                            setDraftValue(expense.categoryId ? String(expense.categoryId) : '')}} className="relative border-r border-gray-600/70 px-4 py-2 transition-colors hover:bg-purple-800/10">
+                        {expense.id === activeCell?.expenseId && activeCell.field === 'categoryId' ?  <select onBlur = {() => handleCategoryUpdate(expense)} onKeyDown={(e) => {if(e.key === 'Enter'){handleCategoryUpdate(expense);} if(e.key === 'Escape'){setActiveCell(null); setDraftValue('')}}} className = {`w-full ${saving ? 'bg-slate-900' : 'bg-slate-800'} absolute inset-0 h-full px-4 py-2  text-white outline-none`} autoFocus onChange = {(e) => setDraftValue(String(e.target.value))} value = {draftValue}>
+                                                                                                        <option className = "bg-gray-900 rounded-sm text-white" value = "">-</option>
+                                                                                                            {categories.map((category) => (
+                                                                                                        <option key = {category.id} className = "bg-gray-900 rounded-sm text-white" value = {category.id}>{category.name}</option>))}
+                                                                                                      </select>: expense.category ? (
                           <span
                             className="inline-block rounded px-2 py-0.5 text-xs text-white"
                             style={{
@@ -309,7 +343,9 @@ export function SheetDetailPage() {
                           </span>
                         ) : (
                           <span className="text-gray-500">-</span>
-                        )}
+                        ) }
+                      
+                        
                       </td>
 
                       {/* Amount */}
@@ -335,6 +371,7 @@ export function SheetDetailPage() {
               </table>
             </div>
           )}
+          {error && <p>{error}</p>}
         </div>
       </div>
     );
