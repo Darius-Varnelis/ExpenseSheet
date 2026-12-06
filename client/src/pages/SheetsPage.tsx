@@ -148,18 +148,18 @@ export function SheetsPage() {
               >
                 <div className="flex justify-center text-3xl">{sheet.name}</div>
                 {sheet.name && (
-                  <div className="right-2 md:bottom-6 bottom-4 absolute md:text-md text-xs text-gray-500">
+                  <div className="right-2 md:bottom-6 bottom-4 absolute md:text-base text-xs text-gray-500">
                     {
                       sheet.owner
                         .name /* Owner info: sheet.owner.name || sheet.owner.email */
                     }
                   </div>
                 )}
-                <div className="right-2 text-xs md:text-md bottom-1 absolute text-gray-400">
+                <div className="right-2 text-xs md:text-base bottom-1 absolute text-gray-400">
                   {" "}
                   <p> {sheet.owner.email}</p>
                 </div>
-                <div className="absolute left-2 md:text-md text-xs top-1">
+                <div className="absolute left-2 md:text-base text-xs top-1">
                   <p>
                     Categories included:{" "}
                     {
