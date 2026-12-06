@@ -9,6 +9,7 @@ import { authConfig } from "./config/auth.js";
 import { requireAuth } from "./middleware/requireAuth.js";
 import cors from "cors";
 const app = express();
+app.set("trust proxy", true);
 const port = process.env.PORT || 3000;
 
 app.use(
