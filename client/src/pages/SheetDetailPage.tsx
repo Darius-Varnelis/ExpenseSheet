@@ -1,5 +1,5 @@
 import { useParams, Link } from "react-router-dom";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import type { SubmitEvent } from "react";
 import type { Sheet, Expense, Category } from "../types";
 import { fetchSheetsById } from "../api/sheets";
@@ -106,19 +106,7 @@ export function SheetDetailPage() {
     0,
   );
 
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      setDebouncedSearch(searchQuery);
-      setPage(1);
-    }, 300);
-    return () => clearTimeout(timer);
-  }, [searchQuery]);
-
-  useEffect(() => {
-    loadExpenses();
-  }, [id, page, limit, sortBy, sortOrder, filterCategoryId, debouncedSearch]);
-
-  async function loadExpenses() {
+  const loadExpenses = useCallback(async () => {
     if (!id) {
       return;
     }
@@ -140,7 +128,44 @@ export function SheetDetailPage() {
     } finally {
       setFetching(false);
     }
-  }
+  }, [id, page, limit, sortBy, sortOrder, filterCategoryId, debouncedSearch]);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedSearch(searchQuery);
+      setPage(1);
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [searchQuery]);
+
+  useEffect(() => {
+    async function syncExpenses() {
+      if (!id) {
+        return;
+      }
+      try {
+        setFetching(true);
+        const res = await fetchExpenses(id, {
+          page,
+          limit,
+          categoryId: filterCategoryId ? Number(filterCategoryId) : undefined,
+          search: debouncedSearch || undefined,
+          sortBy,
+          sortOrder,
+        });
+        setTotalPages(res.pagination.totalPages);
+        setTotalExpenses(res.pagination.total);
+        setExpenses(res.data);
+      } catch (err) {
+        setError(
+          err instanceof Error ? err.message : "Unable to fetch expenses",
+        );
+      } finally {
+        setFetching(false);
+      }
+    }
+    syncExpenses();
+  }, [id, page, limit, sortBy, sortOrder, filterCategoryId, debouncedSearch]);
 
   async function handleExpenseCreate(e: SubmitEvent<HTMLFormElement>) {
     e.preventDefault();
