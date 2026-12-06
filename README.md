@@ -6,7 +6,7 @@
 
 ## Description
 
-DB Expense Sheet is a custom built expense tracking tool, created with efficiency, modernity and simplicity as a focus.
+DB Expense Sheet is a custom built expense tracking tool, created with efficiency, modernity and simplicity as a focus. Check out the live page here: [https://expense-sheet-blond.vercel.app/sheets/11](https://expense-sheet-blond.vercel.app/sheets/11)!
 
 ### Features
 
@@ -28,7 +28,7 @@ DB Expense Sheet is a custom built expense tracking tool, created with efficienc
 
 ### Frontend
 
-This project uses modern website creation tools such as React, TypeScript, Vite, Tailwind CSS and React Router for rendering and organizing the user interface.
+This project uses modern website creation tools such as React, TypeScript, Vite, Tailwind CSS and React Router for rendering and organizing the user interface. 
 
 ### Backend
 
