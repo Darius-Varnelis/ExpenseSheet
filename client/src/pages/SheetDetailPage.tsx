@@ -3,7 +3,7 @@ import { useState , useEffect} from 'react';
 import type { SubmitEvent } from 'react';
 import type { Sheet, Expense, Category } from '../types';
 import { fetchSheetsById } from '../api/sheets';
-import { fetchExpenses, createExpense, updateExpense } from '../api/expenses';
+import { fetchExpenses, createExpense, updateExpense, deleteExpense } from '../api/expenses';
 import { Button } from '../components/Button';
 import { createCategory, fetchCategories } from '../api/categories';
 
@@ -19,7 +19,7 @@ export function SheetDetailPage() {
     const [creatingExpense, setCreatingExpense] = useState<boolean>(false);
     const [amount, setAmount] = useState<string>('');
     const [description, setDescription] = useState<string>('');
-    const [spentAt, setSpentAt] = useState<string>('');
+    const [spentAt, setSpentAt] = useState<string>(new Date().toLocaleDateString('en-CA'));
     const [categoryId, setCategoryId] = useState<string>('');
     const [submitting, setSubmitting] = useState<boolean>(false);
     const [formError, setFormError] = useState<string | null>(null);
@@ -32,6 +32,9 @@ export function SheetDetailPage() {
     const [activeCell, setActiveCell] = useState<{expenseId: number; field: 'spentAt' | 'description' | 'categoryId' | 'amount'} | null>(null);
     const [draftValue, setDraftValue] = useState<string>('');
     const [saving, setSaving] = useState<boolean>(false);
+    const [editError, setEditError] = useState<string | null>(null);
+
+    const [deleting, setDeleting] = useState<boolean>(false);
 
     useEffect(() => {
     
@@ -89,7 +92,7 @@ export function SheetDetailPage() {
           setExpenses(expensesRes.data);
           setAmount('');
           setDescription('');
-          setSpentAt('');
+          setSpentAt(new Date().toLocaleDateString('en-CA'));
           setCategoryId('');
           setCreatingExpense(false);
         } catch (err) {
@@ -145,11 +148,13 @@ export function SheetDetailPage() {
       }))
       setDraftValue(''); 
       setActiveCell(null);
+      setEditError(null);
     } catch(err){
-      setError(err instanceof Error ? err.message : 'Unable to update description')
+      setEditError(err instanceof Error ? err.message : 'Unable to update description')
     }
       finally{
         setSaving(false);
+        
       }}
 
     async function handleDateUpdate(expense: Expense){
@@ -159,7 +164,7 @@ export function SheetDetailPage() {
       if(!activeCell || saving || !draftValue) {
         return;
       }
-      if(draftValue === (expense.spentAt.slice(0,11))){
+      if(draftValue === (expense.spentAt.slice(0,10))){
         setActiveCell(null);
         return;
       }
@@ -170,8 +175,9 @@ export function SheetDetailPage() {
       setExpenses(expenses.data);
       setDraftValue(''); 
       setActiveCell(null);
+      setEditError(null);
     } catch(err){
-      setError(err instanceof Error ? err.message : 'Unable to update date')
+      setEditError(err instanceof Error ? err.message : 'Unable to update date')
     }
       finally{
         setSaving(false);
@@ -199,12 +205,68 @@ export function SheetDetailPage() {
       }))
       setDraftValue(''); 
       setActiveCell(null);
+      setEditError(null);
     } catch(err){
-      setError(err instanceof Error ? err.message : 'Unable to update category')
+      setEditError(err instanceof Error ? err.message : 'Unable to update category')
     }
       finally{
         setSaving(false);
       }}
+
+      async function handleAmountUpdate(expense: Expense){
+      if(!activeCell || saving) {
+        return;
+      }
+      if ((!draftValue.trim() || Number.isNaN(Number(draftValue)) || Number(draftValue) <= 0)) {
+          setEditError('Invalid expense amount');
+          return;
+        }
+      const nextAmount = draftValue ? Number(draftValue) : undefined;
+      if(nextAmount === Number(expense.amount)){
+        setActiveCell(null);
+        return;
+      }
+      try{
+        setSaving(true);
+      const resexpense = await updateExpense(expense.id, {amount: nextAmount});
+      setExpenses((prev) => prev.map((exp) => {
+        if(exp.id === expense.id){
+          return resexpense;
+        }
+        else{
+          return exp;
+        }
+      }))
+      setDraftValue(''); 
+      setActiveCell(null);
+      setEditError(null);
+    } catch(err){
+      setEditError(err instanceof Error ? err.message : 'Unable to update amount')
+    }
+      finally{
+        setSaving(false);
+      }}
+
+      async function handleExpenseDelete(expenseId: string){
+        if(!id){
+          return;
+        }
+
+        try {
+            setDeleting(true);
+            await deleteExpense(expenseId);
+            const expenses = await fetchExpenses(id);
+            setExpenses(expenses.data);
+            setEditError('');
+        } catch (err) {
+            setEditError(err instanceof Error ? err.message: 'Failed to delete expense');
+        } finally {
+            setDeleting(false);
+            
+            
+        }
+      }
+
 
 
     return (
@@ -251,7 +313,7 @@ export function SheetDetailPage() {
                                                   </div>}  
                             </div>} 
         <div className=" mx-auto">
-          <Button variant = "icon" size = "md" className = "flex items-center justify-center p-0! leading-none" onClick = {() => setCreatingExpense(true)}>+</Button>
+          
           <Link to="/" className="text-purple-400 hover:underline">
             Back to all sheets
           </Link>
@@ -259,11 +321,7 @@ export function SheetDetailPage() {
             <h1 className="text-3xl font-sans font-bold">
               {sheet ? sheet.name : `Sheet #${id}`}
             </h1>
-            {!loading && expenses.length > 0 && (
-              <span className="text-sm font-sans text-gray-400">
-                {expenses.length} row{expenses.length === 1 ? '' : 's'}
-              </span>
-            )}
+            
           </div>
 
           {loading && <p className="text-gray-400">Loading expenses...</p>}
@@ -272,15 +330,22 @@ export function SheetDetailPage() {
               {error}
             </div>
           )}
+          
+          <Button variant = "icon" size = "md" className = "mb-2 flex items-center justify-center p-0! leading-none" onClick = {() => setCreatingExpense(true)}>+</Button>
           {!loading && !error && expenses.length === 0 && (
             <p className="text-gray-400">No expenses recorded yet.</p>
           )}
-
+          {!loading && expenses.length > 0 && (
+              <span className="text-sm font-sans text-gray-400 absolute top-37 right-19">
+                {expenses.length} row{expenses.length === 1 ? '' : 's'}
+              </span>
+            )}
           {!loading && !error && expenses.length > 0 && (
-            <div className="overflow-x-auto rounded border border-gray-600/70 bg-gray-950 shadow-lg">
+            <div className="rounded border border-gray-600/70 bg-gray-950 shadow-lg mr-10">
+              
               <table className="w-full border-collapse text-left text-sm">
                 <thead>
-                  <tr className="border-b border-gray-800 bg-gray-950 text-md font-weight-400 text-gray-400 ">
+                  <tr className="border-b border-gray-800 bg-gray-950 text-md font-weight-400 text-gray-400">
                     <th className="w-36 border-r border-gray-800 px-4 py-2.5 font-sans">
                       Date
                     </th>
@@ -299,7 +364,7 @@ export function SheetDetailPage() {
                   {expenses.map((expense) => (
                     <tr
                       key={expense.id}
-                      className=""
+                      className="group transition-colors hover:bg-purple-800/10"
                     >
 
 
@@ -349,17 +414,24 @@ export function SheetDetailPage() {
                       </td>
 
                       {/* Amount */}
-                      <td className="px-4 py-2 text-right font-sans text-sm font-semibold tabular-nums text-emerald-400/80 transition-colors hover:bg-purple-800/10">
-                        €{Number(expense.amount).toFixed(2)}
+                      <td onClick = {() => {if(activeCell?.expenseId === expense.id && activeCell?.field === 'amount'){return;}
+                                            setActiveCell({expenseId: expense.id, field:'amount'})
+                                            setDraftValue(String(expense.amount))}} className="relative px-4 py-2 text-right font-sans text-sm font-semibold tabular-nums text-emerald-400/80 transition-colors hover:bg-purple-800/10">
+                        €{expense.id === activeCell?.expenseId && activeCell.field === 'amount' ? <input onBlur = {() => handleAmountUpdate(expense)} onKeyDown={(e) => {if(e.key === 'Enter'){handleAmountUpdate(expense);} if(e.key === 'Escape'){setActiveCell(null); setDraftValue('')}}} className = {`w-full ${saving ? 'bg-slate-900' : 'bg-slate-800'} text-right absolute inset-0 h-full px-4 py-2  text-white outline-none`} autoFocus onChange = {(e) => setDraftValue(e.target.value)} value = {draftValue}/>: Number(expense.amount).toFixed(2)} 
+                        <div className = "animate-fade-in transition-opacity absolute left-full top-1/2 -translate-y-1/2 pl-2 opacity-0 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 group-focus-within:opacity-100">
+                        <Button disabled = {deleting} variant='icon' onClick = {(e) => {e.stopPropagation();  handleExpenseDelete(String(expense.id));}} className ='flex items-center justify-center p-0!  leading-none text-red-400! border-red-400! hover:bg-red-900!'>🗑</Button>
+                        </div>
                       </td>
+                      
                     </tr>
                   ))}
                 </tbody>
                 <tfoot>
                   <tr className="border-t-2 border-gray-700 bg-gray-900/80 font-sans">
+                  
                     <td
                       colSpan={3}
-                      className="border-r border-gray-600/70 px-2 py-2.5 text-right font-sans text-md font-weight-400 uppercasetext-gray-400"
+                      className="border-r border-gray-600/70 px-2 py-2.5 text-right font-sans text-md font-weight-400 uppercase text-gray-400"
                     >
                       Total:
                     </td>
@@ -371,7 +443,8 @@ export function SheetDetailPage() {
               </table>
             </div>
           )}
-          {error && <p>{error}</p>}
+          
+          {editError && <p className = "text-red-400 text-sm mt-2">{editError}</p>}
         </div>
       </div>
     );
