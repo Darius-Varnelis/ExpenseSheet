@@ -823,9 +823,9 @@ export function SheetDetailPage() {
           </div>
         </div>
       )}
-      <div className=" mx-auto">
+      <div className="-translate-y-11">
         <Link to="/" className="text-purple-400 hover:underline">
-          Back to all sheets
+          ← Back to all sheets
         </Link>
         <div className="flex items-baseline justify-between mt-4 mb-6">
           <h1 className="text-3xl font-sans font-bold">
