@@ -16,6 +16,7 @@ export interface Sheet {
   id: number;
   name: string;
   createdAt: string;
+  updatedAt: string;
   ownerId: string;
   owner: User;
   categories: Category[];

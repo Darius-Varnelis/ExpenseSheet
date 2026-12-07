@@ -147,17 +147,19 @@ export function SheetsPage() {
                 className="block transition hover:bg-purple-500/50 hover:border-purple-900 bg-slate-800/50 p-10 rounded-sm border border-slate-700 "
               >
                 <div className="flex justify-center text-3xl">{sheet.name}</div>
-                {sheet.name && (
-                  <div className="right-2 md:bottom-6 bottom-4 absolute md:text-base text-xs text-gray-500">
-                    {
-                      sheet.owner
-                        .name /* Owner info: sheet.owner.name || sheet.owner.email */
-                    }
-                  </div>
-                )}
-                <div className="right-2 text-xs md:text-base bottom-1 absolute text-gray-400">
-                  {" "}
-                  <p> {sheet.owner.email}</p>
+                <div className="right-2 bottom-1 absolute flex flex-col items-end text-xs md:text-sm leading-tight">
+                  <p className="text-gray-500">
+                    Updated{" "}
+                    {new Date(sheet.updatedAt).toLocaleDateString("en-US", {
+                      month: "short",
+                      day: "numeric",
+                      year: "numeric",
+                    })}
+                  </p>
+                  {sheet.owner.name && (
+                    <p className="text-gray-500">{sheet.owner.name}</p>
+                  )}
+                  <p className="text-gray-400">{sheet.owner.email}</p>
                 </div>
                 <div className="absolute left-2 md:text-base text-xs top-1">
                   <p>
