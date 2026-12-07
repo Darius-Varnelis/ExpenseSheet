@@ -38,6 +38,13 @@ export async function getAuthorizedSheet(id, userId, include) {
   return result;
 }
 
+export function touchSheet(sheetId) {
+  return prisma.sheet.update({
+    where: { id: sheetId },
+    data: { updatedAt: new Date() },
+  });
+}
+
 function httpError(status, message) {
   const err = new Error(message);
   err.status = status;

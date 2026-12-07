@@ -1,5 +1,9 @@
 import { prisma } from "../lib/prisma.js";
-import { getAuthorizedItem, getAuthorizedSheet } from "../lib/tableAuth.js";
+import {
+  getAuthorizedItem,
+  getAuthorizedSheet,
+  touchSheet,
+} from "../lib/tableAuth.js";
 export async function createExpense(req, res, next) {
   try {
     const sheetId = parseInt(req.params.sheetId, 10);
@@ -9,16 +13,19 @@ export async function createExpense(req, res, next) {
 
     const expenseDate = spentAt ? new Date(spentAt) : new Date();
 
-    const newExpense = await prisma.expense.create({
-      data: {
-        amount,
-        spentAt: expenseDate,
-        sheetId,
-        description,
-        categoryId,
-        creatorId,
-      },
-    });
+    const [newExpense] = await prisma.$transaction([
+      prisma.expense.create({
+        data: {
+          amount,
+          spentAt: expenseDate,
+          sheetId,
+          description,
+          categoryId,
+          creatorId,
+        },
+      }),
+      touchSheet(sheetId),
+    ]);
 
     res.status(201).json(newExpense);
   } catch (error) {
@@ -59,9 +66,13 @@ export async function getExpenses(req, res, next) {
 
     const sortOrder = req.query.sortOrder || "desc";
 
-    const orderBy = {
-      [sortBy]: sortOrder,
-    };
+    const orderBy = [
+      {
+        [sortBy]: sortOrder,
+      },
+      { createdAt: "desc" },
+      { id: "desc" },
+    ];
 
     const expenses = await prisma.expense.findMany({
       where,
@@ -94,13 +105,16 @@ export async function updateExpense(req, res, next) {
   try {
     const id = parseInt(req.params.id, 10);
 
-    await getAuthorizedItem("expense", id, req.user.id);
+    const expense = await getAuthorizedItem("expense", id, req.user.id);
 
-    const updatedExpense = await prisma.expense.update({
-      where: { id },
-      data: req.body,
-      include: { category: true },
-    });
+    const [updatedExpense] = await prisma.$transaction([
+      prisma.expense.update({
+        where: { id },
+        data: req.body,
+        include: { category: true },
+      }),
+      touchSheet(expense.sheetId),
+    ]);
 
     res.json(updatedExpense);
   } catch (error) {
@@ -111,10 +125,13 @@ export async function updateExpense(req, res, next) {
 export async function deleteExpense(req, res, next) {
   try {
     const id = parseInt(req.params.id, 10);
-    await getAuthorizedItem("expense", id, req.user.id);
-    await prisma.expense.delete({
-      where: { id },
-    });
+    const expense = await getAuthorizedItem("expense", id, req.user.id);
+    await prisma.$transaction([
+      prisma.expense.delete({
+        where: { id },
+      }),
+      touchSheet(expense.sheetId),
+    ]);
     res.status(204).send();
   } catch (error) {
     next(error);
