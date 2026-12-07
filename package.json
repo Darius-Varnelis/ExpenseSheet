@@ -1,8 +1,11 @@
 {
   "devDependencies": {
-    "concurrently": "^10.1.0"
+    "concurrently": "^10.1.0",
+    "prettier": "^3.10.2"
   },
   "scripts": {
-    "dev": "concurrently -n client,server -c cyan,magenta \"npm --prefix client run dev\" \"npm --prefix server run dev\""
+    "dev": "concurrently -n client,server -c cyan,magenta \"npm --prefix client run dev\" \"npm --prefix server run dev\"",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
   }
 }

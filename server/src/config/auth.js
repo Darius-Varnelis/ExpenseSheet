@@ -12,7 +12,7 @@ export const authConfig = {
       }
       return session;
     },
-    redirect({ url, baseUrl }) {
+    redirect({ url }) {
       const clientUrl = process.env.CLIENT_URL || "http://localhost:5173";
       if (url.startsWith(clientUrl)) {
         return url;
